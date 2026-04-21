@@ -1,29 +1,45 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { FlashList } from '@shopify/flash-list';
 import { MOCK_CHATS } from '../utils/mockData';
-import { theme } from '../theme';
+import ChatListItem from '../components/chatlist/ChatListItem';
+import { ChatStackParamList } from '../navigation/types';
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { Chat } from '../types/chat';
 
-export default function ChatListScreen() {
-  // Testing the data flow
-  const firstChat = MOCK_CHATS[0];
+type Props = NativeStackScreenProps<ChatStackParamList, 'ChatList'>;
+
+export default function ChatListScreen({ navigation }: Props) {
+  
+  const handleChatPress = (chat: Chat) => {
+    navigation.navigate('ChatDetail', { 
+      chatId: chat.id, 
+      name: chat.participants[0].name 
+    });
+  };
+
+  const List = FlashList as any;
 
   return (
     <View style={styles.container}>
-      <Text style={styles.header}>Mock Data Test</Text>
-      <View style={styles.card}>
-        <Text style={styles.name}>{firstChat.participants[0].name}</Text>
-        <Text style={styles.msg}>{firstChat.lastMessage?.content}</Text>
-        <Text style={styles.badge}>Unread: {firstChat.unreadCount}</Text>
-      </View>
+      <List
+        data={MOCK_CHATS}
+        renderItem={({ item }: { item: Chat }) => (
+          <ChatListItem 
+            chat={item} 
+            onPress={() => handleChatPress(item)} 
+          />
+        )}
+        keyExtractor={(item: Chat) => item.id}
+        estimatedItemSize={79}
+      />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: theme.light.background, padding: 20, justifyContent: 'center' },
-  header: { fontSize: 22, fontWeight: 'bold', marginBottom: 20 },
-  card: { padding: 15, backgroundColor: theme.light.surface, borderRadius: 10 },
-  name: { fontWeight: 'bold', fontSize: 16 },
-  msg: { color: 'gray', marginVertical: 5 },
-  badge: { color: theme.light.accent, fontWeight: 'bold' }
+  container: {
+    flex: 1,
+    backgroundColor: 'white',
+  },
 });
