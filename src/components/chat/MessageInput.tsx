@@ -3,16 +3,33 @@ import { View, TextInput, StyleSheet, Pressable, KeyboardAvoidingView, Platform 
 import { Ionicons } from '@expo/vector-icons';
 import { theme } from '../../theme';
 import * as Haptics from 'expo-haptics';
+import { useChatStore } from '../../stores/chatStore'; 
 
-export default function MessageInput() {
+interface Props {
+  chatId: string;
+}
+
+export default function MessageInput({ chatId }: Props) {
   const [message, setMessage] = useState('');
+  
+  const addMessage = useChatStore((state) => state.addMessage);
 
   const handleSend = () => {
     if (message.trim().length === 0) return;
+
+    const newMessage = {
+      id: Date.now().toString(),
+      senderId: 'me',
+      chatId: chatId,
+      content: message,
+      timestamp: new Date().toISOString(),
+      status: 'sent' as const,
+      type: 'text' as const,
+    };
+
+    addMessage(chatId, newMessage);
     
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    
-    console.log('User sent:', message);
     setMessage('');
   };
 
@@ -67,7 +84,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-end',
     padding: 8,
-    paddingBottom: Platform.OS === 'ios' ? 20 : 8,
+    paddingBottom: Platform.OS === 'ios' ? 30 : 8, 
   },
   inputContainer: {
     flex: 1,

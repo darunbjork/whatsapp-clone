@@ -1,18 +1,20 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { StyleSheet, ImageBackground, View } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { ChatStackParamList } from '../navigation/types';
-import { MOCK_MESSAGES } from '../utils/mockData';
+import { ChatStackParamList } from '../navigation/types'; 
+import { useChatStore } from '../stores/chatStore';
 import MessageBubble from '../components/chat/MessageBubble';
 import MessageInput from '../components/chat/MessageInput';
 
-// 🟢 FIX: Use 'ChatDetail' here
 type Props = NativeStackScreenProps<ChatStackParamList, 'ChatDetail'>;
 
-// 🟢 FIX: Name this ChatScreen
 export default function ChatScreen({ route }: Props) {
   const { chatId } = route.params;
+  
+  const allMessages = useChatStore((state) => state.messages);
+  const messages = useMemo(() => allMessages[chatId] || [], [allMessages, chatId]);
+  
   const List = FlashList as any;
 
   return (
@@ -22,7 +24,7 @@ export default function ChatScreen({ route }: Props) {
     >
       <View style={{ flex: 1 }}>
         <List
-          data={MOCK_MESSAGES}
+          data={messages}
           renderItem={({ item }: any) => (
             <MessageBubble 
               message={item} 
@@ -33,7 +35,7 @@ export default function ChatScreen({ route }: Props) {
           estimatedItemSize={60}
           contentContainerStyle={styles.listContent}
         />
-        <MessageInput /> 
+        <MessageInput chatId={chatId} /> 
       </View>
     </ImageBackground>
   );
