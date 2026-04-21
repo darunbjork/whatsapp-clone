@@ -14,8 +14,18 @@ const ChatStack = createNativeStackNavigator<ChatStackParamList>();
 function ChatStackNavigator() {
   return (
     <ChatStack.Navigator>
-      <ChatStack.Screen name="ChatList" component={ChatListScreen} options={{ title: 'WhatsApp' }} />
-      <ChatStack.Screen name="ChatDetail" component={ChatScreen} options={({ route }) => ({ title: route.params.name })} />
+      <ChatStack.Screen 
+        name="ChatList" 
+        component={ChatListScreen} 
+        options={{ title: 'WhatsApp' }} 
+      />
+      <ChatStack.Screen 
+        name="ChatDetail" 
+        component={ChatScreen}
+        options={({ route }) => ({ 
+          title: (route.params as any)?.name ?? 'Chat' 
+        })} 
+      />
     </ChatStack.Navigator>
   );
 }
