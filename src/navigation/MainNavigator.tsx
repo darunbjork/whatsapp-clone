@@ -13,7 +13,12 @@ const ChatStack = createNativeStackNavigator<ChatStackParamList>();
 
 function ChatStackNavigator() {
   return (
-    <ChatStack.Navigator>
+    <ChatStack.Navigator
+      screenOptions={{
+        headerTitleStyle: { fontWeight: 'bold' },
+        headerTintColor: '#111B21',
+      }}
+    >
       <ChatStack.Screen 
         name="ChatList" 
         component={ChatListScreen} 
@@ -21,9 +26,10 @@ function ChatStackNavigator() {
       />
       <ChatStack.Screen 
         name="ChatDetail" 
-        component={ChatScreen}
+        component={ChatScreen} 
         options={({ route }) => ({ 
-          title: (route.params as any)?.name ?? 'Chat' 
+          title: route.params?.name ?? 'Chat',
+          headerBackTitleVisible: false,
         })} 
       />
     </ChatStack.Navigator>

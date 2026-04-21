@@ -5,6 +5,7 @@ import { Chat } from '../../types/chat';
 import Avatar from '../shared/Avatar';
 import UnreadBadge from './UnreadBadge';
 import { theme } from '../../theme';
+import { formatChatDate } from '../../utils/dateUtils';
 
 interface Props {
   chat: Chat;
@@ -14,8 +15,8 @@ interface Props {
 export default function ChatListItem({ chat, onPress }: Props) {
   const user = chat.participants[0];
   const lastMsg = chat.lastMessage;
-  
-  const timeLabel = lastMsg ? format(new Date(lastMsg.timestamp), 'HH:mm') : '';
+
+  const timeLabel = lastMsg ? formatChatDate(lastMsg.timestamp) : '';
 
   return (
     <Pressable 
