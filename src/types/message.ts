@@ -1,0 +1,19 @@
+export type MessageStatus = 'sending' | 'sent' | 'delivered' | 'read';
+export type MessageType = 'text' | 'image' | 'audio' | 'location' | 'video';
+
+export interface Message {
+  id: string;
+  senderId: string;
+  chatId: string;
+  content: string; // * Text content or media URI
+  timestamp: string;
+  status: MessageStatus;
+  type: MessageType;
+  replyTo?: string; // ! ID of the message being replied to
+  metadata?: {
+    duration?: number; // ! For audio
+    fileSize?: number;
+    width?: number;
+    height?: number;
+  };
+}

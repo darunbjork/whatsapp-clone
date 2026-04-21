@@ -1,23 +1,29 @@
 import React from 'react';
-import { View, Text, StyleSheet, Button } from 'react-native';
-import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { ChatStackParamList } from '../navigation/types';
+import { View, Text, StyleSheet } from 'react-native';
+import { MOCK_CHATS } from '../utils/mockData';
+import { theme } from '../theme';
 
-type Props = NativeStackScreenProps<ChatStackParamList, 'ChatList'>;
+export default function ChatListScreen() {
+  // Testing the data flow
+  const firstChat = MOCK_CHATS[0];
 
-export default function ChatListScreen({ navigation }: Props) {
   return (
     <View style={styles.container}>
-      <Text style={styles.text}>Chat List (FlashList coming Day 4)</Text>
-      <Button 
-        title="Go to specific chat" 
-        onPress={() => navigation.navigate('ChatDetail', { chatId: '1', name: 'John Doe' })} 
-      />
+      <Text style={styles.header}>Mock Data Test</Text>
+      <View style={styles.card}>
+        <Text style={styles.name}>{firstChat.participants[0].name}</Text>
+        <Text style={styles.msg}>{firstChat.lastMessage?.content}</Text>
+        <Text style={styles.badge}>Unread: {firstChat.unreadCount}</Text>
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  text: { fontSize: 18, fontWeight: '600' }
+  container: { flex: 1, backgroundColor: theme.light.background, padding: 20, justifyContent: 'center' },
+  header: { fontSize: 22, fontWeight: 'bold', marginBottom: 20 },
+  card: { padding: 15, backgroundColor: theme.light.surface, borderRadius: 10 },
+  name: { fontWeight: 'bold', fontSize: 16 },
+  msg: { color: 'gray', marginVertical: 5 },
+  badge: { color: theme.light.accent, fontWeight: 'bold' }
 });
