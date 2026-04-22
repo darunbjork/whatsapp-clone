@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {  } from 'react';
 import { View, Text, StyleSheet, FlatList, TouchableOpacity } from 'react-native';
 import { ChatStackParamList } from '../navigation/types';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -33,7 +33,8 @@ export default function SelectContactScreen({ navigation }: SelectContactScreenP
       const newChatId = Date.now().toString();
       createChat({
         id: newChatId,
-        name: contact.name, 
+        name: contact.name,
+        avatar: contact.avatar, 
         participants: [{
           id: contact.id, name: contact.name, avatar: contact.avatar,
           phoneNumber: ''

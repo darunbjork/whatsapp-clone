@@ -32,13 +32,12 @@ export const useChatStore = create<ChatState>()(
           'c2': [],
         },
         
-        // Implemented createChat action
         createChat: (newChat: Chat) =>
           set((state: ChatState) => ({
             chats: [newChat, ...state.chats],
             messages: { 
               ...state.messages, 
-              [newChat.id]: [] // Initialize empty message array for the new chat
+              [newChat.id]: []
             }
           })),
 

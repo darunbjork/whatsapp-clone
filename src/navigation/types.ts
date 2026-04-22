@@ -1,14 +1,11 @@
-import { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
-import { CompositeScreenProps, NavigatorScreenParams } from '@react-navigation/native';
+import { NavigatorScreenParams } from '@react-navigation/native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 export type ChatStackParamList = {
   ChatList: undefined;
   ChatDetail: { chatId: string; name: string };
   Camera: { onPictureTaken: (uri: string) => void };
-  // Added SelectContact screen to ChatStackParamList
   SelectContact: undefined; 
-  // Added Settings screen to ChatStackParamList
   Settings: undefined; 
 };
 

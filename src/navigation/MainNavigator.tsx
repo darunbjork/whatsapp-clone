@@ -6,7 +6,7 @@ import CameraScreen from '../screens/CameraScreen';
 import SelectContactScreen from '../screens/SelectContactScreen';
 import { createNativeStackNavigator, NativeStackNavigationOptions } from '@react-navigation/native-stack'; 
 import { View } from 'react-native'; 
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons } from '@expo/vector-icons'; 
 import { RouteProp } from '@react-navigation/native';
 
 const Stack = createNativeStackNavigator<ChatStackParamList>();
