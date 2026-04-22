@@ -60,7 +60,6 @@ export default function ChatScreen({ route }: Props) {
       imageStyle={{ opacity: colorScheme === 'dark' ? 0.05 : 0.4 }}
     >
       <View style={{ flex: 1 }}>
-        {/* Search Input (Only shows when isSearching is true) */}
         {isSearching && (
           <View style={styles.inlineSearch}>
             <TextInput

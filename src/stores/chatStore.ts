@@ -11,11 +11,11 @@ interface ChatState {
   addMessage: (chatId: string, message: Message) => void;
   clearMessages: (chatId: string) => void;
   deleteMessage: (chatId: string, messageId: string) => void; 
+  markAsRead: (chatId: string) => void;
 }
 
 export const useChatStore = create<ChatState>()(
   persist(
-  
     (set, get) => { 
       return {
         chats: MOCK_CHATS,
@@ -23,7 +23,7 @@ export const useChatStore = create<ChatState>()(
           'c1': MOCK_MESSAGES,
           'c2': [],
         },
-        addMessage: (chatId: string, message: Message) => { 
+        addMessage: (chatId: string, message: Message) => {
           set((state: ChatState) => ({
             messages: {
               ...state.messages,
@@ -36,7 +36,7 @@ export const useChatStore = create<ChatState>()(
 
           if (message.senderId === 'me') {
             setTimeout(() => {
-              set((state: ChatState) => ({ 
+              set((state: ChatState) => ({
                 messages: {
                   ...state.messages,
                   [chatId]: state.messages[chatId].map((m: Message) => 
@@ -48,18 +48,30 @@ export const useChatStore = create<ChatState>()(
           }
         },
         clearMessages: (chatId: string) => 
-          set((state: ChatState) => ({ 
+          set((state: ChatState) => ({
             messages: {
               ...state.messages,
               [chatId]: [],
             }
           })),
         deleteMessage: (chatId: string, messageId: string) => 
-          set((state: ChatState) => ({ 
+          set((state: ChatState) => ({
             messages: {
               ...state.messages,
               [chatId]: state.messages[chatId].filter((m: Message) => m.id !== messageId),
             },
+          })),
+        markAsRead: (chatId: string) =>
+          set((state: ChatState) => ({
+            messages: {
+              ...state.messages,
+              [chatId]: state.messages[chatId].map((m: Message) =>
+                m.senderId !== 'me' ? { ...m, status: 'read' as const } : m
+              ),
+            },
+            chats: state.chats.map((chat: Chat) =>
+              chat.id === chatId ? { ...chat, unreadCount: 0 } : chat
+            ),
           })),
       } satisfies ChatState;
     },

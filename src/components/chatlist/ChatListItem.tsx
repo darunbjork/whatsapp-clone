@@ -13,7 +13,7 @@ interface Props {
 }
 
 export default function ChatListItem({ chat, onPress }: Props) {
-  const user = chat.participants[0];
+  const user = chat.participants[0]; 
   const lastMsg = chat.lastMessage;
 
   const timeLabel = lastMsg ? formatChatDate(lastMsg.timestamp) : '';
@@ -34,7 +34,13 @@ export default function ChatListItem({ chat, onPress }: Props) {
         </View>
         
         <View style={styles.row}>
-          <Text style={styles.message} numberOfLines={1}>
+          <Text 
+            style={[
+              styles.message, 
+              chat.unreadCount > 0 && { fontWeight: '600', color: '#111B21' }
+            ]} 
+            numberOfLines={1}
+          >
             {lastMsg?.content || 'No messages yet'}
           </Text>
           <UnreadBadge count={chat.unreadCount} />
