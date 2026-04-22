@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { theme } from '../../theme';
 import * as Haptics from 'expo-haptics';
 import { useChatStore } from '../../stores/chatStore'; 
+import * as ImagePicker from 'expo-image-picker';
 
 interface Props {
   chatId: string;
@@ -33,6 +34,39 @@ export default function MessageInput({ chatId }: Props) {
     setMessage('');
   };
 
+  const pickImage = async () => {
+    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    
+    if (status !== 'granted') {
+      alert('Sorry, we need camera roll permissions to make this work!');
+      return;
+    }
+
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      allowsEditing: true,
+      quality: 0.8,
+    });
+
+    if (!result.canceled) {
+      const imageUri = result.assets[0].uri;
+      
+      const newMessage = {
+        id: Date.now().toString(),
+        senderId: 'me',
+        chatId: chatId,
+        content: '',
+        image: imageUri,
+        timestamp: new Date().toISOString(),
+        status: 'sent' as const,
+        type: 'image' as const,
+      };
+
+      addMessage(chatId, newMessage);
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    }
+  };
+
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -58,7 +92,7 @@ export default function MessageInput({ chatId }: Props) {
           </Pressable>
           
           {!message && (
-            <Pressable style={styles.iconButton}>
+            <Pressable style={styles.iconButton} onPress={pickImage}>
               <Ionicons name="camera-outline" size={24} color={theme.light.icon} />
             </Pressable>
           )}
