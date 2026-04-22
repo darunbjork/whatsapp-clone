@@ -1,9 +1,10 @@
-import { View, Text, StyleSheet, Image, useColorScheme } from 'react-native';
+import { View, Text, StyleSheet, Image, useColorScheme, Alert, Pressable } from 'react-native';
 import { format } from 'date-fns';
 import { Message } from '../../types/message';
 import { theme } from '../../theme';
 import MessageStatus from './MessageStatus';
 import { Ionicons } from '@expo/vector-icons'; 
+import { useChatStore } from '../../stores/chatStore'; 
 
 interface Props {
   message: Message;
@@ -13,41 +14,61 @@ interface Props {
 export default function MessageBubble({ message, isMine }: Props) {
   const colorScheme = useColorScheme();
   const colors = theme[colorScheme ?? 'light'];
+  const deleteMessage = useChatStore((state) => state.deleteMessage);
+
+  const handleLongPress = () => {
+    Alert.alert(
+      "Delete Message?",
+      "This action cannot be undone.",
+      [
+        { text: "Cancel", style: "cancel" },
+        { 
+          text: "Delete for me", 
+          style: "destructive", 
+          onPress: () => deleteMessage(message.chatId, message.id) 
+        },
+       
+      ]
+    );
+  };
 
   return (
-    <View style={[
-      styles.container, 
-      isMine ? 
-        { backgroundColor: colors.bubbleMe, alignSelf: 'flex-end', borderTopRightRadius: 2 } : 
-        { backgroundColor: colors.bubbleThem, alignSelf: 'flex-start', borderTopLeftRadius: 2, borderWidth: 0.5, borderColor: colors.border }
-    ]}>
-      {message.type === 'image' && message.image && (
-        <Image 
-          source={{ uri: message.image }} 
-          style={styles.messageImage} 
-          resizeMode="cover"
-        />
-      )}
-      {message.type === 'audio' ? (
-        <View style={styles.audioContainer}>
-          <Ionicons name="play" size={24} color={isMine ? "#00a884" : "#667781"} />
-          <View style={styles.waveformPlaceholder} />
-          <Text style={styles.audioDuration}>0:08</Text>
-        </View>
-      ) : (
-        message.content ? <Text style={[styles.text, { color: colors.text }]}>{message.content}</Text> : null
-      )}
-      <View style={styles.footer}>
-        <Text style={[styles.time, { color: colors.textSecondary }]}>
-          {format(new Date(message.timestamp), 'HH:mm')}
-        </Text>
-        {isMine && (
-          <View style={styles.statusIcon}>
-            <MessageStatus status={message.status} size={15} />
-          </View>
+   
+    <Pressable onLongPress={handleLongPress} delayLongPress={500}> 
+      <View style={[
+        styles.container, 
+        isMine ? 
+          { backgroundColor: colors.bubbleMe, alignSelf: 'flex-end', borderTopRightRadius: 2 } : 
+          { backgroundColor: colors.bubbleThem, alignSelf: 'flex-start', borderTopLeftRadius: 2, borderWidth: 0.5, borderColor: colors.border }
+      ]}>
+        {message.type === 'image' && message.image && (
+          <Image 
+            source={{ uri: message.image }} 
+            style={styles.messageImage} 
+            resizeMode="cover"
+          />
         )}
+        {message.type === 'audio' ? (
+          <View style={styles.audioContainer}>
+            <Ionicons name="play" size={24} color={isMine ? "#00a884" : "#667781"} />
+            <View style={styles.waveformPlaceholder} />
+            <Text style={styles.audioDuration}>0:08</Text>
+          </View>
+        ) : (
+          message.content ? <Text style={[styles.text, { color: colors.text }]}>{message.content}</Text> : null
+        )}
+        <View style={styles.footer}>
+          <Text style={[styles.time, { color: colors.textSecondary }]}>
+            {format(new Date(message.timestamp), 'HH:mm')}
+          </Text>
+          {isMine && (
+            <View style={styles.statusIcon}>
+              <MessageStatus status={message.status} size={15} />
+            </View>
+          )}
+        </View>
       </View>
-    </View>
+    </Pressable>
   );
 }
 
