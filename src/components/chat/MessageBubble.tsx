@@ -1,5 +1,4 @@
-import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, Image } from 'react-native';
 import { format } from 'date-fns';
 import { Message } from '../../types/message';
 import { theme } from '../../theme';
@@ -15,7 +14,14 @@ export default function MessageBubble({ message, isMine }: Props) {
       styles.container, 
       isMine ? styles.myBubble : styles.theirBubble
     ]}>
-      <Text style={styles.text}>{message.content}</Text>
+      {message.type === 'image' && message.image && (
+        <Image 
+          source={{ uri: message.image }} 
+          style={styles.messageImage} 
+          resizeMode="cover"
+        />
+      )}
+      {message.content ? <Text style={styles.text}>{message.content}</Text> : null}
       <View style={styles.footer}>
         <Text style={styles.time}>
           {format(new Date(message.timestamp), 'HH:mm')}
@@ -60,5 +66,11 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: '#667781',
     marginLeft: 4,
+  },
+  messageImage: {
+    width: 200,
+    height: 200,
+    borderRadius: 10,
+    marginBottom: 4,
   },
 });
