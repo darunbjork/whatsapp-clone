@@ -1,37 +1,33 @@
 import React, { useState } from 'react';
-import { View, TextInput, StyleSheet, Pressable, KeyboardAvoidingView, Platform, Alert } from 'react-native';
+import { View, TextInput, StyleSheet, Pressable, KeyboardAvoidingView, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { theme } from '../../theme';
 import * as Haptics from 'expo-haptics';
 import { useChatStore } from '../../stores/chatStore'; 
 import * as ImagePicker from 'expo-image-picker';
-// Added imports for navigation and route hooks
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native'; 
-import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { ChatStackParamList } from '../../navigation/types'; // Corrected import path
+import { ChatStackParamList } from '../../navigation/types';
+import { Audio } from 'expo-av';
 
-// Simplified Props for MessageInput, as navigation/route will be accessed via hooks
 interface MessageInputProps {
   chatId: string;
 }
 
-// Type for the route params expected by CameraScreen
 type CameraRouteParams = {
   onPictureTaken: (uri: string) => void;
 };
 
-export default function MessageInput({ chatId }: MessageInputProps) { // Removed navigation and route from props
+export default function MessageInput({ chatId }: MessageInputProps) { 
   const [message, setMessage] = useState('');
   const [isRecording, setIsRecording] = useState(false); 
+  const [recording, setRecording] = useState<Audio.Recording | null>(null); 
 
   const addMessage = useChatStore((state) => state.addMessage);
-  // Use navigation and route hooks to access navigation and route objects
   const navigation = useNavigation<any>(); 
-  const route = useRoute<RouteProp<ChatStackParamList, 'ChatDetail'>>() as any; // Using 'any' for route type here as ChatDetail might not directly pass params to MessageInput, and Camera screen params are handled differently
+  const route = useRoute<RouteProp<ChatStackParamList, 'ChatDetail'>>() as any; 
 
-  const handleSend = () => {
+  const sendTextMessage = () => {
     if (message.trim().length > 0) {
-      // Logic for sending text message
       const newMessage = {
         id: Date.now().toString(),
         senderId: 'me',
@@ -44,15 +40,56 @@ export default function MessageInput({ chatId }: MessageInputProps) { // Removed
       addMessage(chatId, newMessage);
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       setMessage('');
-    } else {
-      // Logic for Voice Note (Simulation)
-      setIsRecording(true);
-      setTimeout(() => {
-        setIsRecording(false);
-        Alert.alert("Voice Note", "Simulation: Voice recorded and sent!");
-      }, 2000);
     }
   };
+
+  async function startRecording() {
+    try {
+      const permission = await Audio.requestPermissionsAsync();
+      if (permission.status !== 'granted') {
+        alert('Permission to access microphone is required!');
+        return;
+      }
+
+      await Audio.setAudioModeAsync({
+        allowsRecordingIOS: true,
+        playsInSilentModeIOS: true,
+      });
+
+      await Audio.setAudioModeAsync({ playsInSilentModeIOS: true }); 
+      const { recording } = await Audio.Recording.createAsync(
+        Audio.RecordingOptionsPresets.HIGH_QUALITY
+      );
+      
+      setRecording(recording);
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium); 
+      setIsRecording(true);
+    } catch (err) {
+      console.error('Failed to start recording', err);
+    }
+  }
+
+  async function stopRecording() {
+    setIsRecording(false);
+    if (!recording) return;
+
+    await recording.stopAndUnloadAsync();
+    const uri = recording.getURI();
+
+    if (uri) {
+      addMessage(chatId, {
+        id: Date.now().toString(),
+        senderId: 'me',
+        chatId: chatId,
+        type: 'audio',
+        content: 'Voice message', 
+        audioUri: uri, 
+        timestamp: new Date().toISOString(),
+        status: 'sent',
+      });
+      setRecording(null); 
+    }
+  }
 
   const pickImage = async () => {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -74,7 +111,7 @@ export default function MessageInput({ chatId }: MessageInputProps) { // Removed
       const newMessage = {
         id: Date.now().toString(),
         senderId: 'me',
-        chatId: chatId, // chatId is available here
+        chatId: chatId, 
         content: '',
         image: imageUri,
         timestamp: new Date().toISOString(),
@@ -87,21 +124,17 @@ export default function MessageInput({ chatId }: MessageInputProps) { // Removed
     }
   };
 
-  // Function to handle camera press
   const handleCameraPress = () => {
-    // Navigate to Camera screen and provide a callback
-    // The 'Camera' screen expects 'onPictureTaken' in its params from ChatStackParamList
-    navigation.navigate('Camera', { 
+    navigation.navigate('Camera', {
       onPictureTaken: (uri: string) => {
-        // Add the captured image as a message
         addMessage(chatId, {
           id: Date.now().toString(),
           senderId: 'me',
-          chatId: chatId, // chatId is available here and passed to addMessage
+          chatId: chatId,
           type: 'image',
           image: uri,
           timestamp: new Date().toISOString(),
-          status: 'sending' // Initial status
+          status: 'sending' 
         });
       }
     });
@@ -131,7 +164,7 @@ export default function MessageInput({ chatId }: MessageInputProps) { // Removed
             <Ionicons name="attach" size={24} color={theme.light.icon} />
           </Pressable>
           
-          {!message && !isRecording && ( // Show camera icon only if input is empty and not recording
+          {!message && !isRecording && ( // * Show camera icon only if input is empty and not recording
             <Pressable style={styles.iconButton} onPress={handleCameraPress}>
               <Ionicons name="camera-outline" size={24} color={theme.light.icon} />
             </Pressable>
@@ -139,12 +172,19 @@ export default function MessageInput({ chatId }: MessageInputProps) { // Removed
         </View>
 
         <Pressable 
-          style={[styles.sendButton, { backgroundColor: theme.light.primary }, isRecording && styles.recordingButton]} 
-          onPress={handleSend}
+          onLongPress={!message.length && !isRecording ? startRecording : undefined} 
+          onPressOut={!message.length && isRecording ? stopRecording : undefined} 
+          onPress={message.length > 0 ? sendTextMessage : undefined} 
+          style={({ pressed }) => [
+            styles.sendButton, 
+            { backgroundColor: theme.light.primary }, 
+            isRecording && styles.recordingButton,
+            pressed && !isRecording && styles.sendButtonPressed 
+          ]}
         >
           <Ionicons 
-            name={message.length > 0 ? "send" : "mic"} 
-            size={22} 
+            name={message.length > 0 ? "send" : "mic"} // ! Show send icon if message has text, otherwise mic
+            size={24}
             color="white" 
           />
         </Pressable>
@@ -191,5 +231,8 @@ const styles = StyleSheet.create({
   },
   recordingButton: { 
     backgroundColor: '#ff4b4b', 
+  },
+  sendButtonPressed: {
+    opacity: 0.8,
   }
 });

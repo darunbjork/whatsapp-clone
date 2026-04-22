@@ -1,16 +1,16 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { StyleSheet, Text, View, TouchableOpacity, SafeAreaView, Platform } from 'react-native';
+import { StyleSheet, Text, View, TouchableOpacity, SafeAreaView } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { Ionicons } from '@expo/vector-icons';
-import { useNavigation, useRoute, RouteProp } from '@react-navigation/native'; 
+import { RouteProp } from '@react-navigation/native'; 
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { ChatStackParamList } from '../navigation/types'; 
+import { ChatStackParamList } from '../navigation/types';
 
 type CameraScreenRouteParams = {
   onPictureTaken: (uri: string) => void;
 };
 
-type CameraScreenNavigationProps = NativeStackScreenProps<ChatStackParamList, 'Camera'>; 
+type CameraScreenNavigationProps = NativeStackScreenProps<ChatStackParamList, 'Camera'>;
 type CameraScreenProps = CameraScreenNavigationProps & {
   route: RouteProp<ChatStackParamList, 'Camera'> & { params: CameraScreenRouteParams };
 };
@@ -18,14 +18,13 @@ type CameraScreenProps = CameraScreenNavigationProps & {
 export default function CameraScreen({ navigation, route }: CameraScreenProps) { 
   const [facing, setFacing] = useState<'back' | 'front'>('back');
   const [permission, requestPermission] = useCameraPermissions();
-  const cameraRef = useRef<CameraView>(null); 
-
+  const cameraRef = useRef<CameraView>(null);
+  
   useEffect(() => {
     if (!permission) {
       requestPermission();
     }
   }, [permission, requestPermission]);
-
 
   if (!permission) return <View />; 
 
