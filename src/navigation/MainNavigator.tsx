@@ -7,6 +7,7 @@ import { MainTabParamList, ChatStackParamList } from './types';
 import ChatListScreen from '../screens/ChatListScreen';
 import ChatScreen from '../screens/ChatScreen';
 import StatusScreen from '../screens/StatusScreen';
+import SettingsScreen from '../screens/SettingsScreen';
 import { theme } from '../theme';
 import { useChatStore } from '../stores/chatStore';
 
@@ -61,6 +62,11 @@ export default function MainNavigator() {
     >
       <Tab.Screen name="Chats" component={ChatStackNavigator} />
       <Tab.Screen name="Status" component={StatusScreen} />
+      <Tab.Screen 
+        name="Settings" 
+        component={SettingsScreen} 
+        options={{ headerShown: true, title: 'Settings' }} 
+      />
     </Tab.Navigator>
   );
 }
