@@ -4,14 +4,15 @@ import { Message } from '../../types/message';
 import { theme } from '../../theme';
 import MessageStatus from './MessageStatus';
 import { Ionicons } from '@expo/vector-icons'; 
-import { useChatStore } from '../../stores/chatStore'; 
+import { useChatStore } from '../../stores/chatStore';
+import React, { memo } from 'react';
 
 interface Props {
   message: Message;
   isMine: boolean;
 }
 
-export default function MessageBubble({ message, isMine }: Props) {
+const MessageBubbleComponent = ({ message, isMine }: Props) => {
   const colorScheme = useColorScheme();
   const colors = theme[colorScheme ?? 'light'];
   const deleteMessage = useChatStore((state) => state.deleteMessage);
@@ -27,13 +28,11 @@ export default function MessageBubble({ message, isMine }: Props) {
           style: "destructive", 
           onPress: () => deleteMessage(message.chatId, message.id) 
         },
-       
       ]
     );
   };
 
   return (
-   
     <Pressable onLongPress={handleLongPress} delayLongPress={500}> 
       <View style={[
         styles.container, 
@@ -71,6 +70,15 @@ export default function MessageBubble({ message, isMine }: Props) {
     </Pressable>
   );
 }
+
+const areEqual = (prevProps: Readonly<Props>, nextProps: Readonly<Props>) => {
+  return (
+    prevProps.message.id === nextProps.message.id &&
+    prevProps.message.status === nextProps.message.status
+  );
+};
+
+export default memo(MessageBubbleComponent, areEqual);
 
 const styles = StyleSheet.create({
   container: {

@@ -1,23 +1,31 @@
 import React, { useState, useMemo } from 'react';
-import { View, TextInput, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, TextInput } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import { ChatStackParamList } from '../navigation/types';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Chat } from '../types/chat';
 import { Ionicons } from '@expo/vector-icons';
-import { useChatStore } from '../stores/chatStore';
+import { useChatStore, ChatState } from '../stores/chatStore';
 import ChatListItem from '../components/chatlist/ChatListItem';
 
 type Props = NativeStackScreenProps<ChatStackParamList, 'ChatList'>;
 
+const EmptyState = () => (
+  <View style={styles.emptyContainer}>
+    <Ionicons name="chatbubbles-outline" size={80} color="#E9EDEF" />
+    <Text style={styles.emptyText}>No chats yet</Text>
+    <Text style={styles.emptySubtext}>Tap the message icon to start chatting with your friends.</Text>
+  </View>
+);
+
 export default function ChatListScreen({ navigation }: Props) {
   const [searchQuery, setSearchQuery] = useState('');
-  const chats = useChatStore((state) => state.chats);
+  const chats = useChatStore((state: ChatState) => state.chats);
 
   const filteredChats = useMemo(() => {
-    return chats.filter(chat => 
+    return chats.filter((chat: Chat) => 
       chat.participants[0].name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      chat.lastMessage?.content?.toLowerCase().includes(searchQuery.toLowerCase()) //.content?
+      chat.lastMessage?.content?.toLowerCase().includes(searchQuery.toLowerCase())
     );
   }, [chats, searchQuery]);
 
@@ -52,6 +60,7 @@ export default function ChatListScreen({ navigation }: Props) {
         )}
         keyExtractor={(item: Chat) => item.id}
         estimatedItemSize={79}
+        ListEmptyComponent={<EmptyState />} 
       />
     </View>
   );
@@ -78,5 +87,23 @@ const styles = StyleSheet.create({
     marginLeft: 10,
     fontSize: 16,
     color: '#111B21',
+  },
+  emptyContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+  },
+  emptyText: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: '#667781',
+    marginTop: 15,
+  },
+  emptySubtext: {
+    fontSize: 14,
+    color: '#8696A0',
+    textAlign: 'center',
+    marginTop: 5,
   },
 });

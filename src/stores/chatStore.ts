@@ -5,7 +5,7 @@ import { Chat } from '../types/chat';
 import { Message } from '../types/message';
 import { MOCK_CHATS, MOCK_MESSAGES } from '../utils/mockData';
 
-interface ChatState {
+export interface ChatState {
   chats: Chat[];
   messages: Record<string, Message[]>;
   addMessage: (chatId: string, message: Message) => void;
