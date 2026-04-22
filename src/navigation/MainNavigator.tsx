@@ -2,7 +2,7 @@ import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, View } from 'react-native';
+import { Pressable, View, useColorScheme } from 'react-native';
 import { MainTabParamList, ChatStackParamList } from './types';
 import ChatListScreen from '../screens/ChatListScreen';
 import ChatScreen from '../screens/ChatScreen';
@@ -15,12 +15,23 @@ const Tab = createBottomTabNavigator<MainTabParamList>();
 const ChatStack = createNativeStackNavigator<ChatStackParamList>();
 
 function ChatStackNavigator() {
+  const colorScheme = useColorScheme();
+  const colors = theme[colorScheme ?? 'light'];
+
   return (
     <ChatStack.Navigator
-      screenOptions={{
+      screenOptions={({ route }) => ({
         headerTitleStyle: { fontWeight: 'bold' },
-        headerTintColor: '#111B21',
-      }}
+        headerTintColor: colors.text,
+        headerStyle: { backgroundColor: colors.background },
+        headerRight: () => (
+          <View style={{ flexDirection: 'row', gap: 20 }}>
+            <Ionicons name="camera-outline" size={24} color={colors.primary} />
+            <Ionicons name="search" size={24} color={colors.primary} />
+            <Ionicons name="ellipsis-vertical" size={24} color={colors.primary} />
+          </View>
+        )
+      })}
     >
       <ChatStack.Screen 
         name="ChatList" 
@@ -29,9 +40,9 @@ function ChatStackNavigator() {
           title: 'WhatsApp',
           headerRight: () => (
             <View style={{ flexDirection: 'row', gap: 20 }}>
-              <Ionicons name="camera-outline" size={24} color={theme.light.primary} />
-              <Ionicons name="search" size={24} color={theme.light.primary} />
-              <Ionicons name="ellipsis-vertical" size={24} color={theme.light.primary} />
+              <Ionicons name="camera-outline" size={24} color={colors.primary} />
+              <Ionicons name="search" size={24} color={colors.primary} />
+              <Ionicons name="ellipsis-vertical" size={24} color={colors.primary} />
             </View>
           )
         }} 
@@ -44,7 +55,7 @@ function ChatStackNavigator() {
           headerBackTitleVisible: false,
           headerRight: () => (
             <Pressable onPress={() => useChatStore.getState().clearMessages((route.params as any).chatId)}>
-              <Ionicons name="trash-outline" size={22} color={theme.light.primary} />
+              <Ionicons name="trash-outline" size={22} color={colors.primary} />
             </Pressable>
           ),
         })} 
@@ -54,6 +65,9 @@ function ChatStackNavigator() {
 }
 
 export default function MainNavigator() {
+  const colorScheme = useColorScheme();
+  const colors = theme[colorScheme ?? 'light'];
+
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
@@ -64,9 +78,10 @@ export default function MainNavigator() {
           else if (route.name === 'Settings') iconName = 'settings-outline';
           return <Ionicons name={iconName} size={size} color={color} />;
         },
-        tabBarActiveTintColor: theme.light.primary,
-        tabBarInactiveTintColor: 'gray',
-        headerShown: false,
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: colors.textSecondary,
+        tabBarStyle: { backgroundColor: colors.background },
+        headerShown: true, // Explicitly set to true to ensure headers are shown
       })}
     >
       <Tab.Screen name="Chats" component={ChatStackNavigator} />
