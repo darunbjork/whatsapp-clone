@@ -40,6 +40,10 @@ export default function ChatListScreen({ navigation }: Props) {
 
       <List
         data={filteredChats}
+        refreshing={false}
+        onRefresh={() => {
+          console.log("Refreshing chats...");
+        }}
         renderItem={({ item }: { item: Chat }) => (
           <ChatListItem 
             chat={item} 
