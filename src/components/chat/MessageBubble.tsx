@@ -2,6 +2,7 @@ import { View, Text, StyleSheet, Image } from 'react-native';
 import { format } from 'date-fns';
 import { Message } from '../../types/message';
 import { theme } from '../../theme';
+import MessageStatus from './MessageStatus';
 
 interface Props {
   message: Message;
@@ -26,6 +27,11 @@ export default function MessageBubble({ message, isMine }: Props) {
         <Text style={styles.time}>
           {format(new Date(message.timestamp), 'HH:mm')}
         </Text>
+        {isMine && (
+          <View style={styles.statusIcon}>
+            <MessageStatus status={message.status} size={15} />
+          </View>
+        )}
       </View>
     </View>
   );
@@ -65,6 +71,9 @@ const styles = StyleSheet.create({
   time: {
     fontSize: 11,
     color: '#667781',
+    marginLeft: 4,
+  },
+  statusIcon: {
     marginLeft: 4,
   },
   messageImage: {
