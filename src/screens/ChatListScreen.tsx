@@ -6,7 +6,7 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Chat } from '../types/chat';
 import { Ionicons } from '@expo/vector-icons';
 import { useChatStore, ChatState } from '../stores/chatStore';
-import ChatListItem from '../components/chatlist/ChatListItem';
+import ChatListItem from '../components/chatlist/ChatListItem'; 
 
 type Props = NativeStackScreenProps<ChatStackParamList, 'ChatList'>;
 
@@ -25,7 +25,7 @@ export default function ChatListScreen({ navigation }: Props) {
   const filteredChats = useMemo(() => {
     return chats.filter((chat: Chat) => 
       chat.participants[0].name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      chat.lastMessage?.content?.toLowerCase().includes(searchQuery.toLowerCase())
+      chat.lastMessage?.content?.toLowerCase().includes(searchQuery.toLowerCase()) 
     );
   }, [chats, searchQuery]);
 
@@ -61,6 +61,10 @@ export default function ChatListScreen({ navigation }: Props) {
         keyExtractor={(item: Chat) => item.id}
         estimatedItemSize={79}
         ListEmptyComponent={<EmptyState />} 
+        contentContainerStyle={{ 
+          paddingBottom: 100,
+          paddingTop: 10 
+        }}
       />
     </View>
   );
@@ -88,6 +92,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: '#111B21',
   },
+
   emptyContainer: {
     flex: 1,
     justifyContent: 'center',

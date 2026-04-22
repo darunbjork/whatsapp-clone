@@ -9,18 +9,22 @@ import MessageBubble from '../components/chat/MessageBubble';
 import MessageInput from '../components/chat/MessageInput';
 import { Message } from '../types/message';
 import { theme } from '../theme';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons } from '@expo/vector-icons'; 
+
+import { KeyboardAvoidingView, Platform, SafeAreaView } from 'react-native'; 
 
 type Props = NativeStackScreenProps<ChatStackParamList, 'ChatDetail'>;
 
 export default function ChatScreen({ route }: Props) {
   const { chatId } = route.params;
-  const navigation = useNavigation<any>(); 
+  const navigation = useNavigation<any>();
   
-  const [isSearching, setIsSearching] = useState(false);
-  const [innerSearch, setInnerSearch] = useState('');
+  const [isSearching, setIsSearching] = useState(false); 
+  const [innerSearch, setInnerSearch] = useState(''); 
   const [currentDate, setCurrentDate] = useState(''); 
   
+  const markAsRead = useChatStore((state) => state.markAsRead); 
+
   const allMessages = useChatStore((state) => state.messages);
   
   const messages = useMemo(() => {
@@ -48,6 +52,10 @@ export default function ChatScreen({ route }: Props) {
     });
   }, [isSearching, navigation, innerSearch]); 
 
+  useEffect(() => {
+    markAsRead(chatId);
+  }, [chatId, markAsRead]); 
+
   const List = FlashList as any;
 
   const colorScheme = useColorScheme();
@@ -59,43 +67,56 @@ export default function ChatScreen({ route }: Props) {
       style={[styles.background, { backgroundColor: colors.chatBackground }]}
       imageStyle={{ opacity: colorScheme === 'dark' ? 0.05 : 0.4 }}
     >
-      <View style={{ flex: 1 }}>
-        {isSearching && (
-          <View style={styles.inlineSearch}>
-            <TextInput
-              placeholder="Search messages..."
-              style={styles.searchInput}
-              autoFocus
-              value={innerSearch}
-              onChangeText={setInnerSearch}
+      <SafeAreaView style={{ flex: 1 }}>
+        <KeyboardAvoidingView 
+          style={{ flex: 1 }}
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'} 
+          keyboardVerticalOffset={90} 
+        >
+          <View style={{ flex: 1 }}>
+            {isSearching && (
+              <View style={styles.inlineSearch}>
+                <TextInput
+                  placeholder="Search messages..."
+                  style={styles.searchInput}
+                  autoFocus
+                  value={innerSearch}
+                  onChangeText={setInnerSearch}
+                />
+              </View>
+            )}
+            
+            <List
+              data={messages}
+              renderItem={({ item }: { item: Message }) => (
+                <MessageBubble 
+                  message={item} 
+                  isMine={item.senderId === 'me'} 
+                />
+              )}
+              keyExtractor={(item: Message) => item.id}
+              estimatedItemSize={(item: Message) => item.type === 'image' ? 250 : 70} 
+              onBlankArea={(offset: number) => console.log("Blank area detected:", offset)} 
+              drawDistance={500}
+              contentContainerStyle={[styles.listContent, { paddingBottom: 20 }]} 
+              showsVerticalScrollIndicator={true} 
+              indicatorStyle="black" 
+              maintainVisibleContentPosition={{
+                minIndexForVisible: 0, 
+              }}
+              onScroll={(event: NativeSyntheticEvent<NativeScrollEvent>) => { 
+                const offsetY = event.nativeEvent.contentOffset.y;
+                if (offsetY > 50 && currentDate !== 'April 22, 2026') { 
+                  setCurrentDate('April 22, 2026'); 
+                } else if (offsetY <= 50 && currentDate !== '') {
+                  setCurrentDate(''); 
+                }
+              }}
             />
+            <MessageInput chatId={chatId} /> 
           </View>
-        )}
-        
-        <List
-          data={messages}
-          renderItem={({ item }: { item: Message }) => (
-            <MessageBubble 
-              message={item} 
-              isMine={item.senderId === 'me'} 
-            />
-          )}
-          keyExtractor={(item: Message) => item.id}
-          estimatedItemSize={(item: Message) => item.type === 'image' ? 250 : 70} 
-          onBlankArea={(offset: number) => console.log("Blank area detected:", offset)} 
-          drawDistance={500}
-          contentContainerStyle={styles.listContent}
-          onScroll={(event: NativeSyntheticEvent<NativeScrollEvent>) => { 
-            const offsetY = event.nativeEvent.contentOffset.y;
-            if (offsetY > 50 && currentDate !== 'April 22, 2026') { 
-              setCurrentDate('April 22, 2026'); 
-            } else if (offsetY <= 50 && currentDate !== '') {
-              setCurrentDate(''); 
-            }
-          }}
-        />
-        <MessageInput chatId={chatId} /> 
-      </View>
+        </KeyboardAvoidingView>
+      </SafeAreaView>
     </ImageBackground>
   );
 }
@@ -107,7 +128,6 @@ const styles = StyleSheet.create({
   listContent: {
     paddingVertical: 10,
   },
-
   inlineSearch: {
     backgroundColor: 'white',
     padding: 8,
@@ -120,18 +140,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     height: 40,
     fontSize: 16,
-  },
- 
-  dateHeader: {
-    backgroundColor: '#00a884',
-    paddingVertical: 4,
-    paddingHorizontal: 10,
-    borderRadius: 5,
-    alignSelf: 'center',
-    marginVertical: 5,
-  },
-  dateHeaderText: {
-    color: 'white',
-    fontSize: 12,
   },
 });
