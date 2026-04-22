@@ -2,7 +2,7 @@ import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { MainTabParamList, ChatStackParamList } from './types';
 import ChatListScreen from '../screens/ChatListScreen';
 import ChatScreen from '../screens/ChatScreen';
@@ -25,7 +25,16 @@ function ChatStackNavigator() {
       <ChatStack.Screen 
         name="ChatList" 
         component={ChatListScreen} 
-        options={{ title: 'WhatsApp' }} 
+        options={{ 
+          title: 'WhatsApp',
+          headerRight: () => (
+            <View style={{ flexDirection: 'row', gap: 20 }}>
+              <Ionicons name="camera-outline" size={24} color={theme.light.primary} />
+              <Ionicons name="search" size={24} color={theme.light.primary} />
+              <Ionicons name="ellipsis-vertical" size={24} color={theme.light.primary} />
+            </View>
+          )
+        }} 
       />
       <ChatStack.Screen 
         name="ChatDetail" 
