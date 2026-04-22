@@ -5,23 +5,29 @@ import { theme } from '../../theme';
 import * as Haptics from 'expo-haptics';
 import { useChatStore } from '../../stores/chatStore'; 
 import * as ImagePicker from 'expo-image-picker';
-// Added imports for navigation and route
+// Added imports for navigation and route hooks
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native'; 
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { ChatStackParamList } from '../../navigation/types'; // Corrected import path
 
-// Define Props type for MessageInput, including navigation and route
+// Simplified Props for MessageInput, as navigation/route will be accessed via hooks
 interface MessageInputProps {
   chatId: string;
-  navigation: any; 
-  route: any; 
 }
 
-export default function MessageInput({ chatId, navigation, route }: MessageInputProps) {
+// Type for the route params expected by CameraScreen
+type CameraRouteParams = {
+  onPictureTaken: (uri: string) => void;
+};
+
+export default function MessageInput({ chatId }: MessageInputProps) { // Removed navigation and route from props
   const [message, setMessage] = useState('');
   const [isRecording, setIsRecording] = useState(false); 
 
   const addMessage = useChatStore((state) => state.addMessage);
+  // Use navigation and route hooks to access navigation and route objects
+  const navigation = useNavigation<any>(); 
+  const route = useRoute<RouteProp<ChatStackParamList, 'ChatDetail'>>() as any; // Using 'any' for route type here as ChatDetail might not directly pass params to MessageInput, and Camera screen params are handled differently
 
   const handleSend = () => {
     if (message.trim().length > 0) {
@@ -62,13 +68,13 @@ export default function MessageInput({ chatId, navigation, route }: MessageInput
       quality: 0.8,
     });
 
-    if (!result.canceled) {
+    if (!result.canceled && result.assets && result.assets.length > 0) {
       const imageUri = result.assets[0].uri;
       
       const newMessage = {
         id: Date.now().toString(),
         senderId: 'me',
-        chatId: chatId, // Added chatId here
+        chatId: chatId, // chatId is available here
         content: '',
         image: imageUri,
         timestamp: new Date().toISOString(),
@@ -84,13 +90,14 @@ export default function MessageInput({ chatId, navigation, route }: MessageInput
   // Function to handle camera press
   const handleCameraPress = () => {
     // Navigate to Camera screen and provide a callback
-    navigation.navigate('Camera', { // Assuming 'Camera' is the name of the screen in MainNavigator
+    // The 'Camera' screen expects 'onPictureTaken' in its params from ChatStackParamList
+    navigation.navigate('Camera', { 
       onPictureTaken: (uri: string) => {
         // Add the captured image as a message
         addMessage(chatId, {
           id: Date.now().toString(),
           senderId: 'me',
-          chatId: chatId, // Added chatId here
+          chatId: chatId, // chatId is available here and passed to addMessage
           type: 'image',
           image: uri,
           timestamp: new Date().toISOString(),

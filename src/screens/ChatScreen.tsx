@@ -113,7 +113,7 @@ export default function ChatScreen({ route }: Props) {
                 }
               }}
             />
-            <MessageInput chatId={chatId} navigation={undefined} route={undefined} /> 
+            <MessageInput chatId={chatId} /> 
           </View>
         </KeyboardAvoidingView>
       </SafeAreaView>

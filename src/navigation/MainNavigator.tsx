@@ -1,4 +1,3 @@
-import { createNativeStackNavigator } from '@react-navigation/native-stack'; // Corrected import
 import { ChatStackParamList } from '../navigation/types';
 import ChatListScreen from '../screens/ChatListScreen';
 import ChatScreen from '../screens/ChatScreen';
@@ -6,9 +5,12 @@ import SettingsScreen from '../screens/SettingsScreen';
 import CameraScreen from '../screens/CameraScreen';
 // Added imports for View, Text, Ionicons
 import { NativeStackScreenProps, NativeStackNavigationOptions } from '@react-navigation/native-stack';
-import { View, Text, StyleSheet } from 'react-native'; // Import View and Text
+import { View, Text } from 'react-native'; // Import View and Text
 import { Ionicons } from '@expo/vector-icons'; // Import Ionicons
 import { RouteProp } from '@react-navigation/native'; // Import RouteProp for typing route
+
+// Corrected import for createNativeStackNavigator
+import { createNativeStackNavigator } from '@react-navigation/native-stack'; 
 
 const Stack = createNativeStackNavigator<ChatStackParamList>(); // Corrected usage
 
