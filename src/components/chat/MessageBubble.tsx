@@ -6,13 +6,14 @@ import MessageStatus from './MessageStatus';
 import { Ionicons } from '@expo/vector-icons'; 
 import { useChatStore } from '../../stores/chatStore';
 import React, { memo } from 'react';
+import AudioPlayer from '../chat/AudioPlayer'; // Import AudioPlayer component
 
 interface Props {
   message: Message;
   isMine: boolean;
 }
 
-const MessageBubbleComponent = ({ message, isMine }: Props) => {
+const MessageBubbleComponent = ({ message, isMine }: Props) => { 
   const colorScheme = useColorScheme();
   const colors = theme[colorScheme ?? 'light'];
   const deleteMessage = useChatStore((state) => state.deleteMessage);
@@ -47,12 +48,9 @@ const MessageBubbleComponent = ({ message, isMine }: Props) => {
             resizeMode="cover"
           />
         )}
-        {message.type === 'audio' ? (
-          <View style={styles.audioContainer}>
-            <Ionicons name="play" size={24} color={isMine ? "#00a884" : "#667781"} />
-            <View style={styles.waveformPlaceholder} />
-            <Text style={styles.audioDuration}>0:08</Text>
-          </View>
+        {/* Conditionally render AudioPlayer or Text content */}
+        {message.type === 'audio' && message.audioUri ? (
+          <AudioPlayer uri={message.audioUri} isMine={isMine} />
         ) : (
           message.content ? <Text style={[styles.text, { color: colors.text }]}>{message.content}</Text> : null
         )}
