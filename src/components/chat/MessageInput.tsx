@@ -1,22 +1,31 @@
 import React, { useState } from 'react';
-import { View, TextInput, StyleSheet, Pressable, KeyboardAvoidingView, Platform, Alert } from 'react-native'; 
+import { View, TextInput, StyleSheet, Pressable, KeyboardAvoidingView, Platform, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { theme } from '../../theme';
 import * as Haptics from 'expo-haptics';
 import { useChatStore } from '../../stores/chatStore'; 
 import * as ImagePicker from 'expo-image-picker';
+// Added imports for navigation and route
+import { useNavigation, useRoute, RouteProp } from '@react-navigation/native'; 
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { ChatStackParamList } from '../../navigation/types'; // Corrected import path
 
-interface Props {
+// Define Props type for MessageInput, including navigation and route
+interface MessageInputProps {
   chatId: string;
+  navigation: any; 
+  route: any; 
 }
 
-export default function MessageInput({ chatId }: Props) {
+export default function MessageInput({ chatId, navigation, route }: MessageInputProps) {
   const [message, setMessage] = useState('');
   const [isRecording, setIsRecording] = useState(false); 
+
   const addMessage = useChatStore((state) => state.addMessage);
 
   const handleSend = () => {
     if (message.trim().length > 0) {
+      // Logic for sending text message
       const newMessage = {
         id: Date.now().toString(),
         senderId: 'me',
@@ -30,6 +39,7 @@ export default function MessageInput({ chatId }: Props) {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       setMessage('');
     } else {
+      // Logic for Voice Note (Simulation)
       setIsRecording(true);
       setTimeout(() => {
         setIsRecording(false);
@@ -58,7 +68,7 @@ export default function MessageInput({ chatId }: Props) {
       const newMessage = {
         id: Date.now().toString(),
         senderId: 'me',
-        chatId: chatId,
+        chatId: chatId, // Added chatId here
         content: '',
         image: imageUri,
         timestamp: new Date().toISOString(),
@@ -71,9 +81,28 @@ export default function MessageInput({ chatId }: Props) {
     }
   };
 
+  // Function to handle camera press
+  const handleCameraPress = () => {
+    // Navigate to Camera screen and provide a callback
+    navigation.navigate('Camera', { // Assuming 'Camera' is the name of the screen in MainNavigator
+      onPictureTaken: (uri: string) => {
+        // Add the captured image as a message
+        addMessage(chatId, {
+          id: Date.now().toString(),
+          senderId: 'me',
+          chatId: chatId, // Added chatId here
+          type: 'image',
+          image: uri,
+          timestamp: new Date().toISOString(),
+          status: 'sending' // Initial status
+        });
+      }
+    });
+  };
+
   return (
     <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0}
     >
       <View style={styles.container}>
@@ -84,7 +113,7 @@ export default function MessageInput({ chatId }: Props) {
           
           <TextInput
             style={styles.input}
-            placeholder={isRecording ? "Recording..." : "Message"} 
+            placeholder={isRecording ? "Recording..." : "Message"}
             multiline
             value={message}
             onChangeText={setMessage}
@@ -95,8 +124,8 @@ export default function MessageInput({ chatId }: Props) {
             <Ionicons name="attach" size={24} color={theme.light.icon} />
           </Pressable>
           
-          {!message && ( 
-            <Pressable style={styles.iconButton} onPress={pickImage}>
+          {!message && !isRecording && ( // Show camera icon only if input is empty and not recording
+            <Pressable style={styles.iconButton} onPress={handleCameraPress}>
               <Ionicons name="camera-outline" size={24} color={theme.light.icon} />
             </Pressable>
           )}
@@ -153,8 +182,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 2,
   },
-  recordingButton: {
+  recordingButton: { 
     backgroundColor: '#ff4b4b', 
-     transform: [{ scale: 1.1 }],
   }
 });
