@@ -1,22 +1,53 @@
-import React, { useMemo } from 'react';
-import { StyleSheet, ImageBackground, View, useColorScheme } from 'react-native';
+import React, { useMemo, useState, useEffect } from 'react';
+import { StyleSheet, ImageBackground, View, useColorScheme, Pressable, TextInput, Animated, NativeSyntheticEvent, NativeScrollEvent } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { ChatStackParamList } from '../navigation/types'; 
+import { useNavigation, useRoute } from '@react-navigation/native'; 
+import { ChatStackParamList } from '../navigation/types';
 import { useChatStore } from '../stores/chatStore';
 import MessageBubble from '../components/chat/MessageBubble';
 import MessageInput from '../components/chat/MessageInput';
 import { Message } from '../types/message';
 import { theme } from '../theme';
+import { Ionicons } from '@expo/vector-icons';
 
 type Props = NativeStackScreenProps<ChatStackParamList, 'ChatDetail'>;
 
 export default function ChatScreen({ route }: Props) {
   const { chatId } = route.params;
+  const navigation = useNavigation<any>(); 
+  
+  const [isSearching, setIsSearching] = useState(false);
+  const [innerSearch, setInnerSearch] = useState('');
+  const [currentDate, setCurrentDate] = useState(''); 
   
   const allMessages = useChatStore((state) => state.messages);
-  const messages = useMemo(() => allMessages[chatId] || [], [allMessages, chatId]);
   
+  const messages = useMemo(() => {
+    const list = allMessages[chatId] || [];
+    if (!innerSearch) return list;
+    return list.filter(m => m.content && m.content.toLowerCase().includes(innerSearch.toLowerCase()));
+  }, [allMessages, chatId, innerSearch]);
+
+  useEffect(() => {
+    navigation.setOptions({
+      headerRight: () => (
+        <Pressable onPress={() => {
+          setIsSearching(!isSearching);
+          if (isSearching) {
+            setInnerSearch(''); 
+          }
+        }}>
+          <Ionicons 
+            name={isSearching ? "close" : "search"} 
+            size={24} 
+            color="#00a884" 
+          />
+        </Pressable>
+      ),
+    });
+  }, [isSearching, navigation, innerSearch]); 
+
   const List = FlashList as any;
 
   const colorScheme = useColorScheme();
@@ -29,6 +60,19 @@ export default function ChatScreen({ route }: Props) {
       imageStyle={{ opacity: colorScheme === 'dark' ? 0.05 : 0.4 }}
     >
       <View style={{ flex: 1 }}>
+        {/* Search Input (Only shows when isSearching is true) */}
+        {isSearching && (
+          <View style={styles.inlineSearch}>
+            <TextInput
+              placeholder="Search messages..."
+              style={styles.searchInput}
+              autoFocus
+              value={innerSearch}
+              onChangeText={setInnerSearch}
+            />
+          </View>
+        )}
+        
         <List
           data={messages}
           renderItem={({ item }: { item: Message }) => (
@@ -42,6 +86,14 @@ export default function ChatScreen({ route }: Props) {
           onBlankArea={(offset: number) => console.log("Blank area detected:", offset)} 
           drawDistance={500}
           contentContainerStyle={styles.listContent}
+          onScroll={(event: NativeSyntheticEvent<NativeScrollEvent>) => { 
+            const offsetY = event.nativeEvent.contentOffset.y;
+            if (offsetY > 50 && currentDate !== 'April 22, 2026') { 
+              setCurrentDate('April 22, 2026'); 
+            } else if (offsetY <= 50 && currentDate !== '') {
+              setCurrentDate(''); 
+            }
+          }}
         />
         <MessageInput chatId={chatId} /> 
       </View>
@@ -55,5 +107,32 @@ const styles = StyleSheet.create({
   },
   listContent: {
     paddingVertical: 10,
+  },
+
+  inlineSearch: {
+    backgroundColor: 'white',
+    padding: 8,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: '#E9EDEF',
+  },
+  searchInput: {
+    backgroundColor: '#F0F2F5',
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    height: 40,
+    fontSize: 16,
+  },
+ 
+  dateHeader: {
+    backgroundColor: '#00a884',
+    paddingVertical: 4,
+    paddingHorizontal: 10,
+    borderRadius: 5,
+    alignSelf: 'center',
+    marginVertical: 5,
+  },
+  dateHeaderText: {
+    color: 'white',
+    fontSize: 12,
   },
 });
