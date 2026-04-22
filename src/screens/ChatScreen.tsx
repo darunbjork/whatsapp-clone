@@ -6,6 +6,7 @@ import { ChatStackParamList } from '../navigation/types';
 import { useChatStore } from '../stores/chatStore';
 import MessageBubble from '../components/chat/MessageBubble';
 import MessageInput from '../components/chat/MessageInput';
+import { Message } from '../types/message';
 
 type Props = NativeStackScreenProps<ChatStackParamList, 'ChatDetail'>;
 
@@ -32,7 +33,9 @@ export default function ChatScreen({ route }: Props) {
             />
           )}
           keyExtractor={(item: any) => item.id}
-          estimatedItemSize={60}
+          estimatedItemSize={(item: Message) => item.type === 'image' ? 250 : 70} 
+          onBlankArea={(offset: number) => console.log("Blank area detected:", offset)} 
+          drawDistance={500}
           contentContainerStyle={styles.listContent}
         />
         <MessageInput chatId={chatId} /> 
