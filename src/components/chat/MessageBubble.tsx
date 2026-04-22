@@ -3,6 +3,7 @@ import { format } from 'date-fns';
 import { Message } from '../../types/message';
 import { theme } from '../../theme';
 import MessageStatus from './MessageStatus';
+import { Ionicons } from '@expo/vector-icons'; 
 
 interface Props {
   message: Message;
@@ -27,7 +28,15 @@ export default function MessageBubble({ message, isMine }: Props) {
           resizeMode="cover"
         />
       )}
-      {message.content ? <Text style={[styles.text, { color: colors.text }]}>{message.content}</Text> : null}
+      {message.type === 'audio' ? (
+        <View style={styles.audioContainer}>
+          <Ionicons name="play" size={24} color={isMine ? "#00a884" : "#667781"} />
+          <View style={styles.waveformPlaceholder} />
+          <Text style={styles.audioDuration}>0:08</Text>
+        </View>
+      ) : (
+        message.content ? <Text style={[styles.text, { color: colors.text }]}>{message.content}</Text> : null
+      )}
       <View style={styles.footer}>
         <Text style={[styles.time, { color: colors.textSecondary }]}>
           {format(new Date(message.timestamp), 'HH:mm')}
@@ -73,4 +82,20 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     marginBottom: 4,
   },
+  audioContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 5,
+    minWidth: 150,
+  },
+  waveformPlaceholder: {
+    flex: 1,
+    height: 2,
+    backgroundColor: '#D1D7DB',
+    marginHorizontal: 10,
+  },
+  audioDuration: {
+    fontSize: 12,
+    color: '#667781',
+  }
 });

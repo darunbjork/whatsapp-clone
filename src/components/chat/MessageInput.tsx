@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, TextInput, StyleSheet, Pressable, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, TextInput, StyleSheet, Pressable, KeyboardAvoidingView, Platform, Alert } from 'react-native'; 
 import { Ionicons } from '@expo/vector-icons';
 import { theme } from '../../theme';
 import * as Haptics from 'expo-haptics';
@@ -12,26 +12,30 @@ interface Props {
 
 export default function MessageInput({ chatId }: Props) {
   const [message, setMessage] = useState('');
-  
+  const [isRecording, setIsRecording] = useState(false); 
   const addMessage = useChatStore((state) => state.addMessage);
 
   const handleSend = () => {
-    if (message.trim().length === 0) return;
-
-    const newMessage = {
-      id: Date.now().toString(),
-      senderId: 'me',
-      chatId: chatId,
-      content: message,
-      timestamp: new Date().toISOString(),
-      status: 'sent' as const,
-      type: 'text' as const,
-    };
-
-    addMessage(chatId, newMessage);
-    
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    setMessage('');
+    if (message.trim().length > 0) {
+      const newMessage = {
+        id: Date.now().toString(),
+        senderId: 'me',
+        chatId: chatId,
+        content: message,
+        timestamp: new Date().toISOString(),
+        status: 'sent' as const,
+        type: 'text' as const,
+      };
+      addMessage(chatId, newMessage);
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      setMessage('');
+    } else {
+      setIsRecording(true);
+      setTimeout(() => {
+        setIsRecording(false);
+        Alert.alert("Voice Note", "Simulation: Voice recorded and sent!");
+      }, 2000);
+    }
   };
 
   const pickImage = async () => {
@@ -80,7 +84,7 @@ export default function MessageInput({ chatId }: Props) {
           
           <TextInput
             style={styles.input}
-            placeholder="Message"
+            placeholder={isRecording ? "Recording..." : "Message"} 
             multiline
             value={message}
             onChangeText={setMessage}
@@ -91,7 +95,7 @@ export default function MessageInput({ chatId }: Props) {
             <Ionicons name="attach" size={24} color={theme.light.icon} />
           </Pressable>
           
-          {!message && (
+          {!message && ( 
             <Pressable style={styles.iconButton} onPress={pickImage}>
               <Ionicons name="camera-outline" size={24} color={theme.light.icon} />
             </Pressable>
@@ -99,7 +103,7 @@ export default function MessageInput({ chatId }: Props) {
         </View>
 
         <Pressable 
-          style={[styles.sendButton, { backgroundColor: theme.light.primary }]} 
+          style={[styles.sendButton, { backgroundColor: theme.light.primary }, isRecording && styles.recordingButton]} 
           onPress={handleSend}
         >
           <Ionicons 
@@ -149,4 +153,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 2,
   },
+  recordingButton: {
+    backgroundColor: '#ff4b4b', 
+     transform: [{ scale: 1.1 }],
+  }
 });
