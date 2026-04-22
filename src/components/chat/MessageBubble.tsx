@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, Image } from 'react-native';
+import { View, Text, StyleSheet, Image, useColorScheme } from 'react-native';
 import { format } from 'date-fns';
 import { Message } from '../../types/message';
 import { theme } from '../../theme';
@@ -10,10 +10,15 @@ interface Props {
 }
 
 export default function MessageBubble({ message, isMine }: Props) {
+  const colorScheme = useColorScheme();
+  const colors = theme[colorScheme ?? 'light'];
+
   return (
     <View style={[
       styles.container, 
-      isMine ? styles.myBubble : styles.theirBubble
+      isMine ? 
+        { backgroundColor: colors.bubbleMe, alignSelf: 'flex-end', borderTopRightRadius: 2 } : 
+        { backgroundColor: colors.bubbleThem, alignSelf: 'flex-start', borderTopLeftRadius: 2, borderWidth: 0.5, borderColor: colors.border }
     ]}>
       {message.type === 'image' && message.image && (
         <Image 
@@ -22,9 +27,9 @@ export default function MessageBubble({ message, isMine }: Props) {
           resizeMode="cover"
         />
       )}
-      {message.content ? <Text style={styles.text}>{message.content}</Text> : null}
+      {message.content ? <Text style={[styles.text, { color: colors.text }]}>{message.content}</Text> : null}
       <View style={styles.footer}>
-        <Text style={styles.time}>
+        <Text style={[styles.time, { color: colors.textSecondary }]}>
           {format(new Date(message.timestamp), 'HH:mm')}
         </Text>
         {isMine && (
@@ -46,21 +51,8 @@ const styles = StyleSheet.create({
     marginBottom: 4,
     marginHorizontal: 12,
   },
-  myBubble: {
-    alignSelf: 'flex-end',
-    backgroundColor: theme.light.bubbleSent,
-    borderTopRightRadius: 2,
-  },
-  theirBubble: {
-    alignSelf: 'flex-start',
-    backgroundColor: theme.light.bubbleReceived,
-    borderTopLeftRadius: 2,
-    borderWidth: 0.5,
-    borderColor: '#E9EDEF',
-  },
   text: {
     fontSize: 16,
-    color: '#111B21',
   },
   footer: {
     flexDirection: 'row',
@@ -70,7 +62,6 @@ const styles = StyleSheet.create({
   },
   time: {
     fontSize: 11,
-    color: '#667781',
     marginLeft: 4,
   },
   statusIcon: {
