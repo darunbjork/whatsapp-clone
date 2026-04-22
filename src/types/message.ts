@@ -7,6 +7,7 @@ export interface Message {
   chatId: string;
   content?: string; // ! Make content optional for image-only messages
   image?: string; // ! Add optional image field for media URI
+  audioUri?: string;
   timestamp: string;
   status: MessageStatus;
   type: MessageType;
