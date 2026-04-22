@@ -20,7 +20,7 @@ export const useChatStore = create<ChatState>()(
         'c1': MOCK_MESSAGES,
         'c2': [],
       },
-      addMessage: (chatId, message) => 
+      addMessage: (chatId, message) => {
         set((state) => ({
           messages: {
             ...state.messages,
@@ -29,7 +29,21 @@ export const useChatStore = create<ChatState>()(
           chats: state.chats.map((chat) => 
             chat.id === chatId ? { ...chat, lastMessage: message } : chat
           ),
-        })),
+        }));
+
+        if (message.senderId === 'me') {
+          setTimeout(() => {
+            set((state) => ({
+              messages: {
+                ...state.messages,
+                [chatId]: state.messages[chatId].map((m) =>
+                  m.id === message.id ? { ...m, status: 'delivered' } : m
+                ),
+              },
+            }));
+          }, 1500);
+        }
+      },
       clearMessages: (chatId) => 
         set((state) => ({
           messages: {
