@@ -9,6 +9,7 @@ interface ChatState {
   chats: Chat[];
   messages: Record<string, Message[]>;
   addMessage: (chatId: string, message: Message) => void;
+  clearMessages: (chatId: string) => void;
 }
 
 export const useChatStore = create<ChatState>()(
@@ -28,6 +29,13 @@ export const useChatStore = create<ChatState>()(
           chats: state.chats.map((chat) => 
             chat.id === chatId ? { ...chat, lastMessage: message } : chat
           ),
+        })),
+      clearMessages: (chatId) => 
+        set((state) => ({
+          messages: {
+            ...state.messages,
+            [chatId]: [],
+          }
         })),
     }),
     {
