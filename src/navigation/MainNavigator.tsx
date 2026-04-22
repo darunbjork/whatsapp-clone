@@ -2,11 +2,13 @@ import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
+import { Pressable } from 'react-native';
 import { MainTabParamList, ChatStackParamList } from './types';
 import ChatListScreen from '../screens/ChatListScreen';
 import ChatScreen from '../screens/ChatScreen';
 import StatusScreen from '../screens/StatusScreen';
 import { theme } from '../theme';
+import { useChatStore } from '../stores/chatStore';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
 const ChatStack = createNativeStackNavigator<ChatStackParamList>();
@@ -28,8 +30,13 @@ function ChatStackNavigator() {
         name="ChatDetail" 
         component={ChatScreen} 
         options={({ route }) => ({ 
-          title: route.params?.name ?? 'Chat',
+          title: (route.params as any)?.name ?? 'Chat',
           headerBackTitleVisible: false,
+          headerRight: () => (
+            <Pressable onPress={() => useChatStore.getState().clearMessages((route.params as any).chatId)}>
+              <Ionicons name="trash-outline" size={22} color={theme.light.primary} />
+            </Pressable>
+          ),
         })} 
       />
     </ChatStack.Navigator>
