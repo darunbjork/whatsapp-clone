@@ -5,6 +5,13 @@ import { Chat } from '../types/chat';
 import { Message } from '../types/message';
 import { MOCK_CHATS, MOCK_MESSAGES } from '../utils/mockData';
 
+export interface User {
+  id: string;
+  name?: string;
+  avatar?: string;
+  status?: string;
+}
+
 export interface ChatState {
   chats: Chat[];
   messages: Record<string, Message[]>;
@@ -12,6 +19,7 @@ export interface ChatState {
   clearMessages: (chatId: string) => void;
   deleteMessage: (chatId: string, messageId: string) => void; 
   markAsRead: (chatId: string) => void;
+  createChat: (newChat: Chat) => void;
 }
 
 export const useChatStore = create<ChatState>()(
@@ -23,6 +31,17 @@ export const useChatStore = create<ChatState>()(
           'c1': MOCK_MESSAGES,
           'c2': [],
         },
+        
+        // Implemented createChat action
+        createChat: (newChat: Chat) =>
+          set((state: ChatState) => ({
+            chats: [newChat, ...state.chats],
+            messages: { 
+              ...state.messages, 
+              [newChat.id]: [] // Initialize empty message array for the new chat
+            }
+          })),
+
         addMessage: (chatId: string, message: Message) => {
           set((state: ChatState) => ({
             messages: {
@@ -47,6 +66,7 @@ export const useChatStore = create<ChatState>()(
             }, 1500);
           }
         },
+
         clearMessages: (chatId: string) => 
           set((state: ChatState) => ({
             messages: {
@@ -54,6 +74,7 @@ export const useChatStore = create<ChatState>()(
               [chatId]: [],
             }
           })),
+
         deleteMessage: (chatId: string, messageId: string) => 
           set((state: ChatState) => ({
             messages: {
@@ -61,6 +82,7 @@ export const useChatStore = create<ChatState>()(
               [chatId]: state.messages[chatId].filter((m: Message) => m.id !== messageId),
             },
           })),
+
         markAsRead: (chatId: string) =>
           set((state: ChatState) => ({
             messages: {

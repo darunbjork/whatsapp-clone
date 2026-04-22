@@ -7,6 +7,7 @@ import { Chat } from '../types/chat';
 import { Ionicons } from '@expo/vector-icons';
 import { useChatStore, ChatState } from '../stores/chatStore';
 import ChatListItem from '../components/chatlist/ChatListItem'; 
+import { TouchableOpacity } from 'react-native-gesture-handler';
 
 type Props = NativeStackScreenProps<ChatStackParamList, 'ChatList'>;
 
@@ -66,6 +67,12 @@ export default function ChatListScreen({ navigation }: Props) {
           paddingTop: 10 
         }}
       />
+      <TouchableOpacity 
+        style={styles.fab} 
+        onPress={() => navigation.navigate('SelectContact')}
+      >
+        <Ionicons name="chatbubble-ellipses" size={24} color="white" />
+      </TouchableOpacity>
     </View>
   );
 }
@@ -92,7 +99,6 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: '#111B21',
   },
-
   emptyContainer: {
     flex: 1,
     justifyContent: 'center',
@@ -111,4 +117,20 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginTop: 5,
   },
+  fab: {
+    position: 'absolute',
+    right: 30,
+    bottom: 30,
+    backgroundColor: '#00a884',
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    justifyContent: 'center',
+    alignItems: 'center',
+    elevation: 8, 
+    shadowColor: '#000', //! for iOS shadow
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 5,
+  }
 });

@@ -6,6 +6,8 @@ export type ChatStackParamList = {
   ChatList: undefined;
   ChatDetail: { chatId: string; name: string };
   Camera: { onPictureTaken: (uri: string) => void };
+  // Added SelectContact screen to ChatStackParamList
+  SelectContact: undefined; 
   // Added Settings screen to ChatStackParamList
   Settings: undefined; 
 };
@@ -14,7 +16,7 @@ export type MainTabParamList = {
   Chats: NavigatorScreenParams<ChatStackParamList>;
   Status: undefined;
   Calls: undefined;
-  Settings: undefined; // Note: Settings is also in MainTabParamList, this might need adjustment depending on architecture. Assuming this is for tab navigation itself.
+  Settings: undefined;
 };
 
 export type RootStackParamList = {

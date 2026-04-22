@@ -3,16 +3,13 @@ import ChatListScreen from '../screens/ChatListScreen';
 import ChatScreen from '../screens/ChatScreen';
 import SettingsScreen from '../screens/SettingsScreen';
 import CameraScreen from '../screens/CameraScreen';
-// Added imports for View, Text, Ionicons
-import { NativeStackScreenProps, NativeStackNavigationOptions } from '@react-navigation/native-stack';
-import { View, Text } from 'react-native'; // Import View and Text
-import { Ionicons } from '@expo/vector-icons'; // Import Ionicons
-import { RouteProp } from '@react-navigation/native'; // Import RouteProp for typing route
+import SelectContactScreen from '../screens/SelectContactScreen';
+import { createNativeStackNavigator, NativeStackNavigationOptions } from '@react-navigation/native-stack'; 
+import { View } from 'react-native'; 
+import { Ionicons } from '@expo/vector-icons';
+import { RouteProp } from '@react-navigation/native';
 
-// Corrected import for createNativeStackNavigator
-import { createNativeStackNavigator } from '@react-navigation/native-stack'; 
-
-const Stack = createNativeStackNavigator<ChatStackParamList>(); // Corrected usage
+const Stack = createNativeStackNavigator<ChatStackParamList>();
 
 const screenOptions: Partial<NativeStackNavigationOptions> = {
   headerStyle: { backgroundColor: '#00a884' },
@@ -27,7 +24,6 @@ export default function MainNavigator() {
       <Stack.Screen 
         name="ChatDetail" 
         component={ChatScreen} 
-        // Added explicit type for route parameter
         options={({ route }: { route: RouteProp<ChatStackParamList, 'ChatDetail'> }) => ({ 
           title: route.params.name,
           headerBackTitleVisible: false,
@@ -51,6 +47,11 @@ export default function MainNavigator() {
           presentation: 'fullScreenModal',
           headerShown: false 
         }}
+      />
+      <Stack.Screen 
+        name="SelectContact" 
+        component={SelectContactScreen} 
+        options={{ title: 'New Chat' }}
       />
     </Stack.Navigator>
   );

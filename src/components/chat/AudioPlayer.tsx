@@ -33,14 +33,14 @@ export default function AudioPlayer({ uri, isMine }: AudioPlayerProps) {
         await Audio.setAudioModeAsync({
           allowsRecordingIOS: false, 
           playsInSilentModeIOS: true, 
-          shouldDuckAndroid: false,
+          shouldDuckAndroid: false, 
           playThroughEarpieceAndroid: false, 
         });
-
+        
         const { sound: newSound, status: loadStatus } = await Audio.Sound.createAsync(
           { uri },
           { shouldPlay: true },
-          onPlaybackStatusUpdate as (status: any) => void 
+          onPlaybackStatusUpdate as (status: any) => void
         );
         
         if (loadStatus.isLoaded) {
