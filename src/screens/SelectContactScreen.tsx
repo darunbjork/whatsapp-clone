@@ -9,10 +9,10 @@ import { Ionicons } from '@expo/vector-icons';
 
 const MOCK_CONTACTS = [
   { id: '3', name: 'Alice Walker', status: 'Available', avatar: 'https://i.pravatar.cc/150?u=alice', phoneNumber: '111-111-1111' }, 
-  { id: '4', name: 'Bob Marley', status: 'Hey there! I am using WhatsApp.', avatar: 'https://i.pravatar.cc/150?u=bob', phoneNumber: '222-222-2222' }, 
+  { id: '4', name: 'Bob Marley', status: 'Hey there! I am using WhatsApp.', avatar: 'https://i.pravatar.cc/150?u=bob', phoneNumber: '222-222-2222' },
   { id: '5', name: 'Charlie Day', status: 'Busy', avatar: 'https://i.pravatar.cc/150?u=charlie', phoneNumber: '333-333-3333' }, 
   { id: '6', name: 'Diana Prince', status: 'On a call', avatar: 'https://i.pravatar.cc/150?u=diana', phoneNumber: '444-444-4444' },
-  { id: '7', name: 'Ethan Hunt', status: 'In a meeting', avatar: 'https://i.pravatar.cc/150?u=ethan', phoneNumber: '555-555-5555' },
+  { id: '7', name: 'Ethan Hunt', status: 'In a meeting', avatar: 'https://i.pravatar.cc/150?u=ethan', phoneNumber: '555-555-5555' }, 
 ];
 
 type SelectContactScreenProps = NativeStackScreenProps<ChatStackParamList, 'SelectContact'> & { 
@@ -35,10 +35,9 @@ export default function SelectContactScreen({ navigation }: SelectContactScreenP
 
   const handleSelectContact = (contact: typeof MOCK_CONTACTS[0]) => {
     const myUserId = 'me'; 
-
     const selectedContactUser: User = {
         id: contact.id,
-        name: contact.name || 'Unknown',
+        name: contact.name || 'Unknown', 
         avatar: contact.avatar,
         phoneNumber: contact.phoneNumber || '', 
         status: contact.status || '' 
@@ -47,7 +46,7 @@ export default function SelectContactScreen({ navigation }: SelectContactScreenP
     const myUser: User = {
         id: myUserId,
         name: 'Me',
-        phoneNumber: '000', 
+        phoneNumber: '000',
         avatar: 'https://i.pravatar.cc/150?u=me', 
         status: 'Available' 
     };
