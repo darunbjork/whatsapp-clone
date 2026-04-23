@@ -5,9 +5,9 @@ export interface Chat {
   id: string;
   name: string;
   avatar?: string;
-  participants: User[]; // Now strictly an array of User objects
+  participants: User[];
   lastMessage?: Message;
   unreadCount: number;
-  type: 'individual' | 'group'; // 🟢 Added type distinction
-  groupAdmin?: string; // ID of the person who created it
+  type: 'individual' | 'group'; 
+  groupAdmin?: string;
 }

@@ -4,6 +4,7 @@ import ChatScreen from '../screens/ChatScreen';
 import SettingsScreen from '../screens/SettingsScreen';
 import CameraScreen from '../screens/CameraScreen';
 import SelectContactScreen from '../screens/SelectContactScreen';
+import CreateGroupScreen from '../screens/CreateGroupScreen'; // Import the new screen
 import { createNativeStackNavigator, NativeStackNavigationOptions } from '@react-navigation/native-stack'; 
 import { View } from 'react-native'; 
 import { Ionicons } from '@expo/vector-icons'; 
@@ -52,6 +53,12 @@ export default function MainNavigator() {
         name="SelectContact" 
         component={SelectContactScreen} 
         options={{ title: 'New Chat' }}
+      />
+      {/* Add the CreateGroup screen */}
+      <Stack.Screen 
+        name="CreateGroup" 
+        component={CreateGroupScreen} 
+        options={{ title: 'New Group' }} 
       />
     </Stack.Navigator>
   );
