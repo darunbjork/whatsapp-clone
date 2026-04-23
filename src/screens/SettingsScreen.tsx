@@ -4,7 +4,6 @@ import * as ImagePicker from 'expo-image-picker';
 import { useUserStore } from '../stores/userStore';
 import Avatar from '../components/shared/Avatar';
 import { Ionicons } from '@expo/vector-icons';
-// import { theme } from '../theme'; 
 
 
 function SettingItem({ icon, title, subtitle }: { icon: React.ComponentProps<typeof Ionicons>['name'], title: string, subtitle: string }) {
