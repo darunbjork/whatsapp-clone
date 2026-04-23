@@ -1,8 +1,8 @@
 import React, { useMemo, useState, useEffect } from 'react';
-import { StyleSheet, ImageBackground, View, useColorScheme, Pressable, TextInput, Animated, NativeSyntheticEvent, NativeScrollEvent } from 'react-native';
+import { StyleSheet, ImageBackground, View, useColorScheme, Pressable, TextInput, NativeSyntheticEvent, NativeScrollEvent } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { useNavigation, useRoute } from '@react-navigation/native'; 
+import { useNavigation } from '@react-navigation/native'; 
 import { ChatStackParamList } from '../navigation/types';
 import { useChatStore } from '../stores/chatStore';
 import MessageBubble from '../components/chat/MessageBubble';

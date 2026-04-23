@@ -15,7 +15,8 @@ export const MOCK_CHATS: Chat[] = [
       timestamp: new Date().toISOString(),
       status: 'read',
       type: 'text'
-    }
+    },
+    name: ''
   },
   {
     id: 'c2',
@@ -30,7 +31,8 @@ export const MOCK_CHATS: Chat[] = [
       timestamp: new Date().toISOString(),
       status: 'read',
       type: 'text'
-    }
+    },
+    name: ''
   }
 ];
 
