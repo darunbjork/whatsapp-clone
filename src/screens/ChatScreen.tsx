@@ -26,7 +26,11 @@ export default function ChatScreen({ route }: Props) {
   const markAsRead = useChatStore((state) => state.markAsRead); 
 
   const allMessages = useChatStore((state) => state.messages);
-  
+  const chat = useChatStore((state) => state.chats.find(c => c.id === chatId));
+  if (!chat) {
+    return null;
+  }
+
   const messages = useMemo(() => {
     const list = allMessages[chatId] || [];
     if (!innerSearch) return list;
@@ -61,6 +65,22 @@ export default function ChatScreen({ route }: Props) {
   const colorScheme = useColorScheme();
   const colors = theme[colorScheme ?? 'light'];
 
+  const renderItem = ({ item }: { item: Message }) => {
+    const isMine = item.senderId === 'me';
+    const sender = chat.type === 'group' 
+      ? chat.participants.find((p: any) => p.id === item.senderId)
+      : null;
+
+    return (
+      <MessageBubble 
+        message={item} 
+        isMine={isMine} 
+        senderName={sender?.name} 
+        showSenderName={chat.type === 'group' && !isMine} 
+      />
+    );
+  };
+
   return (
     <ImageBackground 
       source={{ uri: 'https://user-images.githubusercontent.com/15075759/28719144-86dc0f70-73b1-11e7-911d-60d70fcded21.png' }} 
@@ -88,12 +108,7 @@ export default function ChatScreen({ route }: Props) {
             
             <List
               data={messages}
-              renderItem={({ item }: { item: Message }) => (
-                <MessageBubble 
-                  message={item} 
-                  isMine={item.senderId === 'me'} 
-                />
-              )}
+              renderItem={renderItem}
               keyExtractor={(item: Message) => item.id}
               estimatedItemSize={(item: Message) => item.type === 'image' ? 250 : 70} 
               onBlankArea={(offset: number) => console.log("Blank area detected:", offset)} 

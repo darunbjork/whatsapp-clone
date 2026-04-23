@@ -1,13 +1,13 @@
 import { NavigatorScreenParams } from '@react-navigation/native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { User } from '../stores/chatStore'; // Import User type
+import { User } from '../stores/chatStore'; 
 
 export type ChatStackParamList = {
   ChatList: undefined;
   ChatDetail: { chatId: string; name: string };
   Camera: { onPictureTaken: (uri: string) => void };
   SelectContact: undefined; 
-  CreateGroup: { participants: User[] }; // 🟢 New Route for group creation
+  CreateGroup: { participants: User[] };
   Settings: undefined; 
 };
 

@@ -2,9 +2,9 @@ import React, { useState } from 'react';
 import { View, Text, StyleSheet, TextInput, TouchableOpacity, FlatList } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { ChatStackParamList } from '../navigation/types';
-import { useChatStore, User } from '../stores/chatStore'; // Assuming User and useChatStore are available
+import { useChatStore, User } from '../stores/chatStore'; 
 import { Ionicons } from '@expo/vector-icons';
-import Avatar from '../components/shared/Avatar'; // Assuming Avatar component is available
+import Avatar from '../components/shared/Avatar'; 
 
 type Props = NativeStackScreenProps<ChatStackParamList, 'CreateGroup'>;
 
@@ -17,14 +17,11 @@ export default function CreateGroupScreen({ route, navigation }: Props) {
     if (!groupName.trim()) return;
 
     const newGroupId = `g${Date.now()}`;
-    // Ensure myUser conforms to the User type, including phoneNumber and avatar.
-    // The error implies chatStore.User might be missing phoneNumber, but user.ts requires it.
-    // The provided code now includes phoneNumber and avatar, aligning with user.ts requirements.
     const myUser: User = { 
       id: 'me', 
       name: 'Me', 
-      phoneNumber: '000', // Provided as per user's code, assuming this is acceptable
-      avatar: 'https://i.pravatar.cc/150?u=me' // Added avatar
+      phoneNumber: '000', 
+      avatar: 'https://i.pravatar.cc/150?u=me' 
     }; 
 
     createChat({
@@ -33,11 +30,10 @@ export default function CreateGroupScreen({ route, navigation }: Props) {
       type: 'group',
       participants: [...participants, myUser],
       unreadCount: 0,
-      lastMessage: undefined, // No last message initially
-      groupAdmin: myUser.id, // The creator is the admin
+      lastMessage: undefined, 
+      groupAdmin: myUser.id, 
     });
 
-    // Reset stack to the new chat
     navigation.popToTop();
     navigation.navigate('ChatDetail', { chatId: newGroupId, name: groupName });
   };
@@ -54,7 +50,7 @@ export default function CreateGroupScreen({ route, navigation }: Props) {
           value={groupName}
           onChangeText={setGroupName}
           autoFocus
-          placeholderTextColor="#888" // Ensure placeholder text color is set
+          placeholderTextColor="#888" 
         />
       </View>
 
@@ -70,16 +66,15 @@ export default function CreateGroupScreen({ route, navigation }: Props) {
         renderItem={({ item }) => (
           <View style={styles.participantItem}>
             <Avatar uri={item.avatar} size={50} />
-            {/* Safely access item.name, providing a fallback 'User' if undefined */}
             <Text style={styles.participantName} numberOfLines={1}>{(item.name || 'User').split(' ')[0]}</Text>
           </View>
         )}
       />
 
       <TouchableOpacity 
-        style={[styles.fab, !groupName.trim() && styles.fabDisabled]} // Use trim() to check if groupName is only whitespace
+        style={[styles.fab, !groupName.trim() && styles.fabDisabled]}
         onPress={handleCreateGroup}
-        disabled={!groupName.trim()} // Disable if groupName is empty or whitespace
+        disabled={!groupName.trim()}
       >
         <Ionicons name="checkmark" size={30} color="white" />
       </TouchableOpacity>
@@ -93,7 +88,7 @@ const styles = StyleSheet.create({
   iconPlaceholder: { width: 60, height: 60, borderRadius: 30, backgroundColor: '#DFE5E7', justifyContent: 'center', alignItems: 'center' },
   input: { flex: 1, marginLeft: 20, fontSize: 18, borderBottomWidth: 2, borderBottomColor: '#00a884', paddingBottom: 5 },
   participantCount: { paddingHorizontal: 20, color: '#667781', fontWeight: '600', marginBottom: 10 },
-  listContent: { paddingHorizontal: 15, paddingBottom: 10 }, // Added paddingBottom for better spacing
+  listContent: { paddingHorizontal: 15, paddingBottom: 10 },
   participantItem: { alignItems: 'center', marginRight: 20, width: 60 },
   participantName: { fontSize: 12, marginTop: 5, color: '#667781' },
   fab: { position: 'absolute', bottom: 30, right: 30, width: 60, height: 60, borderRadius: 30, backgroundColor: '#00a884', justifyContent: 'center', alignItems: 'center', elevation: 5 },
