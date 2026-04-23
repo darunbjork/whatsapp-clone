@@ -2,16 +2,17 @@ import React, { useState } from 'react';
 import { View, Text, StyleSheet, FlatList, TouchableOpacity } from 'react-native';
 import { ChatStackParamList } from '../navigation/types';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { useChatStore, User } from '../stores/chatStore';
+import { useChatStore } from '../stores/chatStore'; // Import useChatStore separately
+import { User } from '../types/user'; // Import User from the central types/user.ts
 import Avatar from '../components/shared/Avatar'; 
 import { Ionicons } from '@expo/vector-icons';
 
 const MOCK_CONTACTS = [
-  { id: '3', name: 'Alice Walker', status: 'Available', avatar: 'https://i.pravatar.cc/150?u=alice' },
-  { id: '4', name: 'Bob Marley', status: 'Hey there! I am using WhatsApp.', avatar: 'https://i.pravatar.cc/150?u=bob' },
-  { id: '5', name: 'Charlie Day', status: 'Busy', avatar: 'https://i.pravatar.cc/150?u=charlie' },
-  { id: '6', name: 'Diana Prince', status: 'On a call', avatar: 'https://i.pravatar.cc/150?u=diana' },
-  { id: '7', name: 'Ethan Hunt', status: 'In a meeting', avatar: 'https://i.pravatar.cc/150?u=ethan' },
+  { id: '3', name: 'Alice Walker', status: 'Available', avatar: 'https://i.pravatar.cc/150?u=alice', phoneNumber: '111-111-1111' }, // Added phoneNumber
+  { id: '4', name: 'Bob Marley', status: 'Hey there! I am using WhatsApp.', avatar: 'https://i.pravatar.cc/150?u=bob', phoneNumber: '222-222-2222' }, // Added phoneNumber
+  { id: '5', name: 'Charlie Day', status: 'Busy', avatar: 'https://i.pravatar.cc/150?u=charlie', phoneNumber: '333-333-3333' }, // Added phoneNumber
+  { id: '6', name: 'Diana Prince', status: 'On a call', avatar: 'https://i.pravatar.cc/150?u=diana', phoneNumber: '444-444-4444' }, // Added phoneNumber
+  { id: '7', name: 'Ethan Hunt', status: 'In a meeting', avatar: 'https://i.pravatar.cc/150?u=ethan', phoneNumber: '555-555-5555' }, // Added phoneNumber
 ];
 
 type SelectContactScreenProps = NativeStackScreenProps<ChatStackParamList, 'SelectContact'> & { 
@@ -21,7 +22,6 @@ type SelectContactScreenProps = NativeStackScreenProps<ChatStackParamList, 'Sele
 export default function SelectContactScreen({ navigation }: SelectContactScreenProps) {
   const [selectedParticipants, setSelectedParticipants] = useState<User[]>([]);
   const [isGroupMode, setIsGroupMode] = useState(false);
-  const { createChat } = useChatStore();
 
   const toggleParticipant = (contact: User) => {
     setSelectedParticipants((prevSelected) => {
@@ -36,23 +36,43 @@ export default function SelectContactScreen({ navigation }: SelectContactScreenP
   const handleSelectContact = (contact: typeof MOCK_CONTACTS[0]) => {
     const myUserId = 'me'; 
 
-    const newChatId = Date.now().toString();
-    createChat({
-      id: newChatId,
-      name: contact.name,
-      avatar: contact.avatar, 
-      participants: [{
-        id: contact.id, name: contact.name, avatar: contact.avatar,
-        phoneNumber: ''
-      }, {
-        id: myUserId, name: 'Me',
-        phoneNumber: ''
-      }], 
-      lastMessage: undefined, 
-      unreadCount: 0, 
-      type: 'individual', 
-    });
-    navigation.replace('ChatDetail', { chatId: newChatId, name: contact.name });
+    const selectedContactUser: User = {
+        id: contact.id,
+        name: contact.name || 'Unknown',
+        avatar: contact.avatar,
+        phoneNumber: contact.phoneNumber || '', 
+        status: contact.status || '' 
+    };
+
+    const myUser: User = {
+        id: myUserId,
+        name: 'Me',
+        phoneNumber: '000', 
+        avatar: 'https://i.pravatar.cc/150?u=me', 
+        status: 'Available' 
+    };
+
+    const existingChat = useChatStore.getState().chats.find(c => 
+        c.type === 'individual' && 
+        c.participants.some((p: User) => p.id === contact.id) && 
+        c.participants.some((p: User) => p.id === myUserId)
+    );
+
+    if (existingChat) {
+      navigation.replace('ChatDetail', { chatId: existingChat.id, name: contact.name });
+    } else {
+      const newChatId = Date.now().toString();
+      useChatStore.getState().createChat({
+        id: newChatId,
+        name: contact.name,
+        avatar: contact.avatar, 
+        participants: [selectedContactUser, myUser], 
+        lastMessage: undefined, 
+        unreadCount: 0, 
+        type: 'individual', 
+      });
+      navigation.replace('ChatDetail', { chatId: newChatId, name: contact.name });
+    }
   };
 
   const handleNext = () => {

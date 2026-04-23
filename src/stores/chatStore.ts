@@ -4,13 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Chat } from '../types/chat';
 import { Message } from '../types/message';
 import { MOCK_CHATS, MOCK_MESSAGES } from '../utils/mockData';
-
-export interface User {
-  id: string;
-  name?: string;
-  avatar?: string;
-  status?: string;
-}
+import { User } from '../types/user';
 
 export interface ChatState {
   chats: Chat[];
@@ -102,3 +96,5 @@ export const useChatStore = create<ChatState>()(
     }
   )
 );
+
+export { User };
