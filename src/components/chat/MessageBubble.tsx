@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, Image, useColorScheme, Alert, Pressable } from 'react-native';
+import { View, Text, StyleSheet, Image, useColorScheme, Pressable, Alert } from 'react-native';
 import { format } from 'date-fns';
 import { Message } from '../../types/message';
 import { theme } from '../../theme';
@@ -6,14 +6,25 @@ import MessageStatus from './MessageStatus';
 import { Ionicons } from '@expo/vector-icons'; 
 import { useChatStore } from '../../stores/chatStore';
 import React, { memo } from 'react';
-import AudioPlayer from '../chat/AudioPlayer'; // Import AudioPlayer component
+import AudioPlayer from '../chat/AudioPlayer'; 
+
+const getSenderColor = (name: string) => {
+  const colors = ['#3498db', '#e74c3c', '#2ecc71', '#f1c40f', '#9b59b6', '#e67e22'];
+  let hash = 0;
+  for (let i = 0; i < name.length; i++) {
+    hash = name.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  return colors[Math.abs(hash) % colors.length];
+};
 
 interface Props {
   message: Message;
   isMine: boolean;
+  senderName?: string; 
+  showSenderName?: boolean;
 }
 
-const MessageBubbleComponent = ({ message, isMine }: Props) => { 
+const MessageBubbleComponent = ({ message, isMine, senderName, showSenderName }: Props) => { 
   const colorScheme = useColorScheme();
   const colors = theme[colorScheme ?? 'light'];
   const deleteMessage = useChatStore((state) => state.deleteMessage);
@@ -36,11 +47,18 @@ const MessageBubbleComponent = ({ message, isMine }: Props) => {
   return (
     <Pressable onLongPress={handleLongPress} delayLongPress={500}> 
       <View style={[
-        styles.container, 
+        styles.container,
         isMine ? 
           { backgroundColor: colors.bubbleMe, alignSelf: 'flex-end', borderTopRightRadius: 2 } : 
           { backgroundColor: colors.bubbleThem, alignSelf: 'flex-start', borderTopLeftRadius: 2, borderWidth: 0.5, borderColor: colors.border }
       ]}>
+
+        {showSenderName && senderName && !isMine && (
+          <Text style={[styles.senderName, { color: getSenderColor(senderName) }]}>
+            {senderName}
+          </Text>
+        )}
+
         {message.type === 'image' && message.image && (
           <Image 
             source={{ uri: message.image }} 
@@ -48,7 +66,7 @@ const MessageBubbleComponent = ({ message, isMine }: Props) => {
             resizeMode="cover"
           />
         )}
-        {/* Conditionally render AudioPlayer or Text content */}
+
         {message.type === 'audio' && message.audioUri ? (
           <AudioPlayer uri={message.audioUri} isMine={isMine} />
         ) : (
@@ -67,12 +85,14 @@ const MessageBubbleComponent = ({ message, isMine }: Props) => {
       </View>
     </Pressable>
   );
-}
+};
 
 const areEqual = (prevProps: Readonly<Props>, nextProps: Readonly<Props>) => {
   return (
     prevProps.message.id === nextProps.message.id &&
-    prevProps.message.status === nextProps.message.status
+    prevProps.message.status === nextProps.message.status &&
+    prevProps.senderName === nextProps.senderName && 
+    prevProps.showSenderName === nextProps.showSenderName 
   );
 };
 
@@ -124,5 +144,10 @@ const styles = StyleSheet.create({
   audioDuration: {
     fontSize: 12,
     color: '#667781',
-  }
+  },
+  senderName: {
+    fontSize: 13,
+    fontWeight: 'bold',
+    marginBottom: 2,
+  },
 });
