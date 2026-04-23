@@ -1,14 +1,13 @@
-import { Message } from './message';
 import { User } from './user';
-
-export type ChatType = 'individual' | 'group';
+import { Message } from './message';
 
 export interface Chat {
   id: string;
-  type: ChatType;
-  participants: User[];
+  name: string;
+  avatar?: string;
+  participants: User[]; // Now strictly an array of User objects
   lastMessage?: Message;
   unreadCount: number;
-  groupName?: string;
-  groupImage?: string;
+  type: 'individual' | 'group'; // 🟢 Added type distinction
+  groupAdmin?: string; // ID of the person who created it
 }
