@@ -14,6 +14,20 @@ export default function AudioPlayer({ uri, isMine }: AudioPlayerProps) {
   const [position, setPosition] = useState(0);
   const [duration, setDuration] = useState(0);
 
+    // ✅ Define the callback FIRST
+  const onPlaybackStatusUpdate = (status: any) => {
+    if (status.isLoaded) {
+      setPosition(status.positionMillis);
+      setDuration(status.durationMillis || 0);
+      setIsPlaying(status.isPlaying || false); 
+
+      if (status.didJustFinish) {
+        setIsPlaying(false);
+        setPosition(0); 
+      }
+    }
+  };
+
   async function playPauseSound() {
     if (!uri) return; 
 
@@ -40,7 +54,7 @@ export default function AudioPlayer({ uri, isMine }: AudioPlayerProps) {
         const { sound: newSound, status: loadStatus } = await Audio.Sound.createAsync(
           { uri },
           { shouldPlay: true },
-          onPlaybackStatusUpdate as (status: any) => void
+          onPlaybackStatusUpdate as (status: any) => void   // ✅ now defined
         );
         
         if (loadStatus.isLoaded) {
@@ -52,19 +66,6 @@ export default function AudioPlayer({ uri, isMine }: AudioPlayerProps) {
       }
     }
   }
-
-  const onPlaybackStatusUpdate = (status: any) => {
-    if (status.isLoaded) {
-      setPosition(status.positionMillis);
-      setDuration(status.durationMillis || 0);
-      setIsPlaying(status.isPlaying || false); 
-
-      if (status.didJustFinish) {
-        setIsPlaying(false);
-        setPosition(0); 
-      }
-    }
-  };
 
   useEffect(() => {
     return () => {

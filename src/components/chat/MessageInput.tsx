@@ -56,7 +56,6 @@ export default function MessageInput({ chatId }: MessageInputProps) {
         playsInSilentModeIOS: true,
       });
 
-      await Audio.setAudioModeAsync({ playsInSilentModeIOS: true }); 
       const { recording } = await Audio.Recording.createAsync(
         Audio.RecordingOptionsPresets.HIGH_QUALITY
       );

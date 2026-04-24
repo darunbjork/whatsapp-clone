@@ -2,20 +2,28 @@ import React, { useState, useRef, useEffect } from 'react';
 import { StyleSheet, Text, View, TouchableOpacity, SafeAreaView } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { Ionicons } from '@expo/vector-icons';
-import { RouteProp } from '@react-navigation/native'; 
-import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { RouteProp } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack'; // Import this for navigation
 import { ChatStackParamList } from '../navigation/types';
 
+// Define the specific params for the Camera screen
 type CameraScreenRouteParams = {
   onPictureTaken: (uri: string) => void;
 };
 
-type CameraScreenNavigationProps = NativeStackScreenProps<ChatStackParamList, 'Camera'>;
-type CameraScreenProps = CameraScreenNavigationProps & {
-  route: RouteProp<ChatStackParamList, 'Camera'> & { params: CameraScreenRouteParams };
-};
+// Define the navigation prop type
+type CameraScreenNavigationProp = NativeStackNavigationProp<ChatStackParamList, 'Camera'>;
 
-export default function CameraScreen({ navigation, route }: CameraScreenProps) { 
+// Define the route prop type, explicitly including the params
+type CameraScreenRouteProp = RouteProp<ChatStackParamList, 'Camera'>;
+
+// Combine them into a single Props interface as suggested
+interface Props {
+  navigation: CameraScreenNavigationProp;
+  route: CameraScreenRouteProp & { params: CameraScreenRouteParams }; // Explicitly add params
+}
+
+export default function CameraScreen({ navigation, route }: Props) { 
   const [facing, setFacing] = useState<'back' | 'front'>('back');
   const [permission, requestPermission] = useCameraPermissions();
   const cameraRef = useRef<CameraView>(null);

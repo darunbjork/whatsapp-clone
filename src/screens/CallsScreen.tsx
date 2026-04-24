@@ -5,7 +5,7 @@ import { ChatStackParamList } from '../navigation/types';
 
 type Props = NativeStackScreenProps<ChatStackParamList, 'ChatDetail'>;
 
-export default function ChatScreen({ route }: Props) {
+export default function CallsScreen({ route }: Props) {
   const { name } = route.params;
   return (
     <View style={styles.container}>

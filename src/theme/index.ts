@@ -19,4 +19,4 @@ export const theme = {
 };
 
 export type Theme = typeof lightTheme;
-export { palette };
+export { palette, lightTheme, darkTheme };
