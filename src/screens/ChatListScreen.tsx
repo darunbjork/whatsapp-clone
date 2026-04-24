@@ -6,7 +6,7 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Chat } from '../types/chat';
 import { Ionicons } from '@expo/vector-icons';
 import { useChatStore, ChatState } from '../stores/chatStore';
-import ChatListItem from '../components/chatlist/ChatListItem'; 
+import ChatListItem from '../components/chatlist/ChatListItem';
 
 type Props = NativeStackScreenProps<ChatStackParamList, 'ChatList'>;
 
@@ -23,9 +23,9 @@ export default function ChatListScreen({ navigation }: Props) {
   const chats = useChatStore((state: ChatState) => state.chats);
 
   const filteredChats = useMemo(() => {
-    return chats.filter((chat: Chat) => 
-      chat.participants[0].name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      chat.lastMessage?.content?.toLowerCase().includes(searchQuery.toLowerCase()) 
+    return chats.filter((chat: Chat) =>
+      (chat.type === 'group' ? chat.name : chat.participants[0]?.name || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      chat.lastMessage?.content?.toLowerCase().includes(searchQuery.toLowerCase())
     );
   }, [chats, searchQuery]);
 
@@ -53,21 +53,24 @@ export default function ChatListScreen({ navigation }: Props) {
           console.log("Refreshing chats...");
         }}
         renderItem={({ item }: { item: Chat }) => (
-          <ChatListItem 
-            chat={item} 
-            onPress={() => navigation.navigate('ChatDetail', { chatId: item.id, name: item.participants[0].name })} 
+          <ChatListItem
+            chat={item}
+            onPress={() => navigation.navigate('ChatDetail', {
+              chatId: item.id,
+              name: item.type === 'group' ? item.name : item.participants[0]?.name || 'Unknown'
+            })}
           />
         )}
         keyExtractor={(item: Chat) => item.id}
         estimatedItemSize={79}
-        ListEmptyComponent={<EmptyState />} 
-        contentContainerStyle={{ 
+        ListEmptyComponent={<EmptyState />}
+        contentContainerStyle={{
           paddingBottom: 0,
-          paddingTop: 10 
+          paddingTop: 10
         }}
       />
-      <TouchableOpacity 
-        style={styles.fab} 
+      <TouchableOpacity
+        style={styles.fab}
         onPress={() => navigation.navigate('SelectContact')}
       >
         <Ionicons name="chatbubble-ellipses" size={24} color="white" />
@@ -126,7 +129,7 @@ const styles = StyleSheet.create({
     borderRadius: 28,
     justifyContent: 'center',
     alignItems: 'center',
-    elevation: 8, 
+    elevation: 8,
     shadowColor: '#000', //! for iOS shadow
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,

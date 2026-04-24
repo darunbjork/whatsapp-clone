@@ -13,32 +13,33 @@ interface Props {
 }
 
 export default function ChatListItem({ chat, onPress }: Props) {
-  const user = chat.participants[0]; 
-  const lastMsg = chat.lastMessage;
+  const displayName = chat.type === 'group' ? chat.name : chat.participants[0]?.name || 'Unknown';
+  const displayAvatar = chat.type === 'group' ? undefined : chat.participants[0]?.avatar;
 
+  const lastMsg = chat.lastMessage;
   const timeLabel = lastMsg ? formatChatDate(lastMsg.timestamp) : '';
 
   return (
-    <Pressable 
-      style={({ pressed }) => [styles.container, pressed && styles.pressed]} 
+    <Pressable
+      style={({ pressed }) => [styles.container, pressed && styles.pressed]}
       onPress={() => onPress(chat)}
     >
-      <Avatar uri={user.avatar} size={55} />
-      
+      <Avatar uri={displayAvatar} size={55} />
+
       <View style={styles.rightContent}>
         <View style={styles.row}>
-          <Text style={styles.name} numberOfLines={1}>{user.name}</Text>
+          <Text style={styles.name} numberOfLines={1}>{displayName}</Text>
           <Text style={[styles.time, chat.unreadCount > 0 && styles.unreadTime]}>
             {timeLabel}
           </Text>
         </View>
-        
+
         <View style={styles.row}>
-          <Text 
+          <Text
             style={[
-              styles.message, 
+              styles.message,
               chat.unreadCount > 0 && { fontWeight: '600', color: '#111B21' }
-            ]} 
+            ]}
             numberOfLines={1}
           >
             {lastMsg?.content || 'No messages yet'}
