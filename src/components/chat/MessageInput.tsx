@@ -14,6 +14,7 @@ interface MessageInputProps {
 }
 
 type CameraRouteParams = {
+  onPictureTaken: (uri: string) => void;
 };
 
 export default function MessageInput({ chatId }: MessageInputProps) {
@@ -23,7 +24,7 @@ export default function MessageInput({ chatId }: MessageInputProps) {
 
   const addMessage = useChatStore((state) => state.addMessage);
   const navigation = useNavigation<any>();
-  const route = useRoute<RouteProp<ChatStackParamList, 'ChatDetail'>>() as any;
+  const route = useRoute<RouteProp<ChatStackParamList, 'ChatDetail' | 'Camera'>>() as any;
 
   const sendTextMessage = () => {
     if (message.trim().length > 0) {
@@ -123,7 +124,19 @@ export default function MessageInput({ chatId }: MessageInputProps) {
   };
 
   const handleCameraPress = () => {
-    navigation.navigate('Camera');
+    navigation.navigate('Camera', {
+      onPictureTaken: (uri: string) => {
+        addMessage(chatId, {
+          id: Date.now().toString(),
+          senderId: 'me',
+          chatId: chatId,
+          type: 'image',
+          image: uri,
+          timestamp: new Date().toISOString(),
+          status: 'sending'
+        });
+      }
+    });
   };
 
   return (
@@ -150,7 +163,7 @@ export default function MessageInput({ chatId }: MessageInputProps) {
             <Ionicons name="attach" size={24} color={theme.light.icon} />
           </Pressable>
 
-          {!message && !isRecording && ( 
+          {!message && !isRecording && (
             <Pressable style={styles.iconButton} onPress={handleCameraPress}>
               <Ionicons name="camera-outline" size={24} color={theme.light.icon} />
             </Pressable>
