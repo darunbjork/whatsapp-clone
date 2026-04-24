@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { View, Text, StyleSheet, TextInput } from 'react-native';
+import { View, Text, StyleSheet, TextInput, TouchableOpacity } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import { ChatStackParamList } from '../navigation/types';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -7,7 +7,6 @@ import { Chat } from '../types/chat';
 import { Ionicons } from '@expo/vector-icons';
 import { useChatStore, ChatState } from '../stores/chatStore';
 import ChatListItem from '../components/chatlist/ChatListItem'; 
-import { TouchableOpacity } from 'react-native-gesture-handler';
 
 type Props = NativeStackScreenProps<ChatStackParamList, 'ChatList'>;
 
@@ -63,7 +62,7 @@ export default function ChatListScreen({ navigation }: Props) {
         estimatedItemSize={79}
         ListEmptyComponent={<EmptyState />} 
         contentContainerStyle={{ 
-          paddingBottom: 100,
+          paddingBottom: 0,
           paddingTop: 10 
         }}
       />

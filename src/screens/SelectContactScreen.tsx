@@ -1,28 +1,27 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, FlatList, TouchableOpacity } from 'react-native';
-import { ChatStackParamList } from '../navigation/types';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, Alert } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { useChatStore } from '../stores/chatStore'; 
-import { User } from '../types/user'; 
-import Avatar from '../components/shared/Avatar'; 
+import { ChatStackParamList } from '../navigation/types';
+import { useChatStore } from '../stores/chatStore';
+import { User } from '../types/user';
+import Avatar from '../components/shared/Avatar';
 import { Ionicons } from '@expo/vector-icons';
 
-const MOCK_CONTACTS = [
-  { id: '3', name: 'Alice Walker', status: 'Available', avatar: 'https://i.pravatar.cc/150?u=alice', phoneNumber: '111-111-1111' }, 
-  { id: '4', name: 'Bob Marley', status: 'Hey there! I am using WhatsApp.', avatar: 'https://i.pravatar.cc/150?u=bob', phoneNumber: '222-222-2222' },
-  { id: '5', name: 'Charlie Day', status: 'Busy', avatar: 'https://i.pravatar.cc/150?u=charlie', phoneNumber: '333-333-3333' }, 
-  { id: '6', name: 'Diana Prince', status: 'On a call', avatar: 'https://i.pravatar.cc/150?u=diana', phoneNumber: '444-444-4444' },
-  { id: '7', name: 'Ethan Hunt', status: 'In a meeting', avatar: 'https://i.pravatar.cc/150?u=ethan', phoneNumber: '555-555-5555' },
+const MOCK_CONTACTS: User[] = [
+  { id: '3', name: 'Alice Walker', avatar: 'https://i.pravatar.cc/150?u=alice', phoneNumber: '111-111-1111', status: 'Available' },
+  { id: '4', name: 'Bob Marley', avatar: 'https://i.pravatar.cc/150?u=bob', phoneNumber: '222-222-2222', status: 'Hey there! I am using WhatsApp.' },
+  { id: '5', name: 'Charlie Day', avatar: 'https://i.pravatar.cc/150?u=charlie', phoneNumber: '333-333-3333', status: 'Busy' },
+  { id: '6', name: 'Diana Prince', avatar: 'https://i.pravatar.cc/150?u=diana', phoneNumber: '444-444-4444', status: 'On a call' },
+  { id: '7', name: 'Ethan Hunt', avatar: 'https://i.pravatar.cc/150?u=ethan', phoneNumber: '555-555-5555', status: 'In a meeting' },
 ];
 
-type SelectContactScreenProps = NativeStackScreenProps<ChatStackParamList, 'SelectContact'> & { 
-  navigation: any; 
-};
+type Props = NativeStackScreenProps<ChatStackParamList, 'SelectContact'>;
 
-export default function SelectContactScreen({ navigation }: SelectContactScreenProps) {
+export default function SelectContactScreen({ navigation }: Props) {
   const [selectedParticipants, setSelectedParticipants] = useState<User[]>([]);
   const [isGroupMode, setIsGroupMode] = useState(false);
-  const { chats, createChat } = useChatStore(); 
+  const { chats, createChat } = useChatStore();
+  const myUser: User = { id: 'me', name: 'Me', phoneNumber: '000', avatar: 'https://i.pravatar.cc/150?u=me', status: 'Available' };
 
   useEffect(() => {
     navigation.setOptions({
@@ -30,39 +29,12 @@ export default function SelectContactScreen({ navigation }: SelectContactScreenP
     });
   }, [isGroupMode, navigation]);
 
-  const toggleParticipant = (contact: User) => {
-    setSelectedParticipants((prevSelected) => {
-      if (prevSelected.some(p => p.id === contact.id)) {
-        return prevSelected.filter(p => p.id !== contact.id);
-      } else {
-        return [...prevSelected, contact];
-      }
-    });
-  };
-
-  const handleSelectContact = (contact: typeof MOCK_CONTACTS[0]) => {
-    const myUserId = 'me'; 
-
-    const selectedContactUser: User = {
-        id: contact.id,
-        name: contact.name || 'Unknown',
-        avatar: contact.avatar,
-        phoneNumber: contact.phoneNumber || '', 
-        status: contact.status || '' 
-    };
-
-    const myUser: User = {
-        id: myUserId,
-        name: 'Me',
-        phoneNumber: '000', 
-        avatar: 'https://i.pravatar.cc/150?u=me', 
-        status: 'Available' 
-    };
-
-    const existingChat = chats.find(c => 
-        c.type === 'individual' && 
-        c.participants.some((p: User) => p.id === contact.id) && 
-        c.participants.some((p: User) => p.id === myUserId)
+  const startOneOnOneChat = (contact: User) => {
+    const existingChat = chats.find(
+      (c) =>
+        c.type === 'individual' &&
+        c.participants.some((p) => p.id === contact.id) &&
+        c.participants.some((p) => p.id === myUser.id)
     );
 
     if (existingChat) {
@@ -72,26 +44,63 @@ export default function SelectContactScreen({ navigation }: SelectContactScreenP
       createChat({
         id: newChatId,
         name: contact.name,
-        avatar: contact.avatar, 
-        participants: [selectedContactUser, myUser], 
-        lastMessage: undefined, 
-        unreadCount: 0, 
-        type: 'individual', 
+        avatar: contact.avatar,
+        participants: [contact, myUser],
+        type: 'individual',
+        unreadCount: 0,
       });
       navigation.replace('ChatDetail', { chatId: newChatId, name: contact.name });
     }
   };
 
+  const toggleParticipant = (contact: User) => {
+    setSelectedParticipants((prev) =>
+      prev.some((p) => p.id === contact.id)
+        ? prev.filter((p) => p.id !== contact.id)
+        : [...prev, contact]
+    );
+  };
+
   const handleNext = () => {
+    if (selectedParticipants.length === 0) {
+      Alert.alert('Select at least one participant');
+      return;
+    }
     navigation.navigate('CreateGroup', { participants: selectedParticipants });
+  };
+
+  const renderContactItem = ({ item }: { item: User }) => {
+    const isSelected = selectedParticipants.some((p) => p.id === item.id);
+    return (
+      <TouchableOpacity
+        style={styles.contactItem}
+        onPress={() => (isGroupMode ? toggleParticipant(item) : startOneOnOneChat(item))}
+      >
+        <View style={styles.avatarContainer}>
+          <Avatar uri={item.avatar} size={50} />
+          {isGroupMode && isSelected && (
+            <View style={styles.checkBadge}>
+              <Ionicons name="checkmark" size={12} color="white" />
+            </View>
+          )}
+        </View>
+        <View style={styles.info}>
+          <Text style={styles.name}>{item.name}</Text>
+          <Text style={styles.status}>{item.status || 'Hey there! I am using WhatsApp'}</Text>
+        </View>
+      </TouchableOpacity>
+    );
   };
 
   return (
     <View style={styles.container}>
       {!isGroupMode && (
-        <TouchableOpacity 
-          style={styles.groupButton} 
-          onPress={() => setIsGroupMode(true)}
+        <TouchableOpacity
+          style={styles.groupButton}
+          onPress={() => {
+            console.log('New group pressed');
+            setIsGroupMode(true);
+          }}
         >
           <View style={styles.groupIconCircle}>
             <Ionicons name="people" size={24} color="white" />
@@ -103,27 +112,11 @@ export default function SelectContactScreen({ navigation }: SelectContactScreenP
       <FlatList
         data={MOCK_CONTACTS}
         keyExtractor={(item) => item.id}
-        renderItem={({ item }) => {
-          const isSelected = selectedParticipants.some(p => p.id === item.id);
-          return (
-            <TouchableOpacity style={styles.item} onPress={() => isGroupMode ? toggleParticipant(item) : handleSelectContact(item)}>
-              <View style={styles.avatarContainer}>
-                <Avatar uri={item.avatar} size={50} />
-                {isGroupMode && isSelected && (
-                  <View style={styles.checkBadge}>
-                    <Ionicons name="checkmark" size={12} color="white" />
-                  </View>
-                )}
-              </View>
-              <View style={styles.info}>
-                <Text style={styles.name}>{item.name}</Text>
-                <Text style={styles.status}>{item.status}</Text>
-              </View>
-            </TouchableOpacity>
-          );
-        }}
+        renderItem={renderContactItem}
+        contentContainerStyle={styles.listContent}
+        showsVerticalScrollIndicator={false}
       />
-      
+
       {isGroupMode && selectedParticipants.length > 0 && (
         <TouchableOpacity style={styles.fabNext} onPress={handleNext}>
           <Ionicons name="arrow-forward" size={28} color="white" />
@@ -134,14 +127,19 @@ export default function SelectContactScreen({ navigation }: SelectContactScreenP
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: 'white' },
+  container: {
+    flex: 1,
+    backgroundColor: 'white',
+  },
   groupButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 15,
+    paddingVertical: 16,
+    paddingHorizontal: 20,
+    backgroundColor: 'red',  
     borderBottomWidth: 0.5,
     borderBottomColor: '#E9EDEF',
-    backgroundColor: '#f0f2f5', 
+    minHeight: 70,
   },
   groupIconCircle: {
     width: 50,
@@ -152,9 +150,24 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginRight: 15,
   },
-  groupButtonText: { fontSize: 16, fontWeight: '600' },
-  item: { flexDirection: 'row', padding: 15, alignItems: 'center', borderBottomWidth: 0.5, borderBottomColor: '#E9EDEF' },
-  avatarContainer: { position: 'relative' },
+  groupButtonText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#111B21',
+  },
+  listContent: {
+    paddingBottom: 100,
+  },
+  contactItem: {
+    flexDirection: 'row',
+    padding: 15,
+    alignItems: 'center',
+    borderBottomWidth: 0.5,
+    borderBottomColor: '#E9EDEF',
+  },
+  avatarContainer: {
+    position: 'relative',
+  },
   checkBadge: {
     position: 'absolute',
     bottom: 0,
@@ -168,9 +181,20 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: 'white',
   },
-  info: { marginLeft: 15, flex: 1 }, 
-  name: { fontSize: 16, fontWeight: '600' },
-  status: { color: '#667781', fontSize: 14, marginTop: 2 },
+  info: {
+    marginLeft: 15,
+    flex: 1,
+  },
+  name: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#111B21',
+  },
+  status: {
+    color: '#667781',
+    fontSize: 14,
+    marginTop: 2,
+  },
   fabNext: {
     position: 'absolute',
     right: 20,
