@@ -1,40 +1,38 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { StyleSheet, Text, View, TouchableOpacity, SafeAreaView } from 'react-native';
+import { StyleSheet, Text, View, TouchableOpacity, SafeAreaView, Alert } from 'react-native'; 
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { Ionicons } from '@expo/vector-icons';
 import { RouteProp } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack'; // Import this for navigation
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { ChatStackParamList } from '../navigation/types';
 
-// Define the specific params for the Camera screen
 type CameraScreenRouteParams = {
-  onPictureTaken: (uri: string) => void;
+  onPictureTaken?: (uri: string) => void; 
 };
 
-// Define the navigation prop type
 type CameraScreenNavigationProp = NativeStackNavigationProp<ChatStackParamList, 'Camera'>;
 
-// Define the route prop type, explicitly including the params
 type CameraScreenRouteProp = RouteProp<ChatStackParamList, 'Camera'>;
 
-// Combine them into a single Props interface as suggested
 interface Props {
   navigation: CameraScreenNavigationProp;
-  route: CameraScreenRouteProp & { params: CameraScreenRouteParams }; // Explicitly add params
+  route: CameraScreenRouteProp;
 }
 
-export default function CameraScreen({ navigation, route }: Props) { 
+export default function CameraScreen({ navigation, route }: Props) {
   const [facing, setFacing] = useState<'back' | 'front'>('back');
   const [permission, requestPermission] = useCameraPermissions();
   const cameraRef = useRef<CameraView>(null);
-  
+
   useEffect(() => {
     if (!permission) {
       requestPermission();
     }
   }, [permission, requestPermission]);
 
-  if (!permission) return <View />; 
+  if (!permission) {
+    return <View style={styles.container}><Text>Loading camera...</Text></View>;
+  }
 
   if (!permission.granted) {
     return (
@@ -49,11 +47,20 @@ export default function CameraScreen({ navigation, route }: Props) {
 
   const takePicture = async () => {
     if (cameraRef.current) {
-      const photo = await cameraRef.current.takePictureAsync();
-      if (route.params?.onPictureTaken) {
-        route.params.onPictureTaken(photo.uri);
+      try {
+        const photo = await cameraRef.current.takePictureAsync();
+        if (photo?.uri) {
+          if (route.params?.onPictureTaken) {
+            route.params.onPictureTaken(photo.uri);
+          } else {
+            console.warn("No onPictureTaken callback provided or route.params is missing.");
+          }
+          navigation.goBack();
+        }
+      } catch (error) {
+        console.error("Failed to take picture:", error);
+        Alert.alert("Error", "Could not take photo. Please try again.");
       }
-      navigation.goBack(); 
     }
   };
 
@@ -64,15 +71,15 @@ export default function CameraScreen({ navigation, route }: Props) {
           <TouchableOpacity onPress={() => navigation.goBack()}>
             <Ionicons name="close" size={32} color="white" />
           </TouchableOpacity>
-          
+
           <View style={styles.bottomControls}>
             <TouchableOpacity onPress={() => setFacing(facing === 'back' ? 'front' : 'back')}>
               <Ionicons name="camera-reverse" size={32} color="white" />
             </TouchableOpacity>
-            
+
             <TouchableOpacity style={styles.snapButton} onPress={takePicture} />
-            
-            <View style={{ width: 32 }} /> 
+
+            <View style={{ width: 32 }} />
           </View>
         </SafeAreaView>
       </CameraView>
