@@ -4,8 +4,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { NavigationContainer, DefaultTheme, DarkTheme } from '@react-navigation/native';
 import { StatusBar } from 'expo-status-bar';
 import { useColorScheme } from 'react-native';
-// Import the MainTabNavigator instead of MainNavigator
-import MainTabNavigator from './src/navigation/MainTabNavigator';
+import MainNavigator from './src/navigation/MainNavigator';
 
 export default function App() {
   const colorScheme = useColorScheme();
@@ -14,8 +13,7 @@ export default function App() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <NavigationContainer theme={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
         <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
-        {/* Use MainTabNavigator as the root navigator */}
-        <MainTabNavigator />
+        <MainNavigator />
       </NavigationContainer>
     </GestureHandlerRootView>
   );
