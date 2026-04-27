@@ -72,6 +72,16 @@ const MessageBubbleComponent = ({ message, isMine, senderName, showSenderName }:
         ) : (
           message.content ? <Text style={[styles.text, { color: colors.text }]}>{message.content}</Text> : null
         )}
+
+        {message.type === 'file' && message.metadata?.fileName && (
+          <View style={styles.fileContainer}>
+            <Ionicons name="document-outline" size={24} color={isMine ? "white" : "#00a884"} />
+            <Text style={[styles.fileName, { color: colors.text }]} numberOfLines={1}>
+              {message.metadata.fileName}
+            </Text>
+          </View>
+        )}
+
         <View style={styles.footer}>
           <Text style={[styles.time, { color: colors.textSecondary }]}>
             {format(new Date(message.timestamp), 'HH:mm')}
@@ -150,4 +160,6 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     marginBottom: 2,
   },
+  fileContainer: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  fileName: { fontSize: 14, flex: 1 },
 });
