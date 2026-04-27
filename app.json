@@ -15,15 +15,20 @@
       "supportsTablet": true,
       "infoPlist": {
         "NSCameraUsageDescription": "This app uses the camera to take photos for chats."
-      }
+      },
+      "bundleIdentifier": "com.darun10.whatsappclone"
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
       },
-      "permissions": ["CAMERA"],
-      "predictiveBackGestureEnabled": false
+      "permissions": [
+        "CAMERA",
+        "CAMERA"
+      ],
+      "predictiveBackGestureEnabled": false,
+      "package": "com.darun10.whatsappclone"
     },
     "web": {
       "favicon": "./assets/favicon.png"
