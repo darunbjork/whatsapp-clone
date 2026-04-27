@@ -32,6 +32,23 @@ export default function ChatScreen({ route }: Props) {
     return null;
   }
 
+  const sendMessageAsOther = useCallback(() => {
+    if (!chat) return;
+    const otherParticipants = chat.participants.filter(p => p.id !== 'me');
+    if (otherParticipants.length === 0) return;
+    const randomOther = otherParticipants[Math.floor(Math.random() * otherParticipants.length)];
+    const replyMessage: Message = {
+      id: Date.now().toString(),
+      senderId: randomOther.id,
+      chatId: chatId,
+      content: `Message from ${randomOther.name}`,
+      timestamp: new Date().toISOString(),
+      status: 'read',
+      type: 'text',
+    };
+    addMessage(chatId, replyMessage);
+  }, [chat, chatId, addMessage]);
+
   const triggerAutoReply = useCallback(() => {
     if (!chat) return;
     const lastMsg = allMessages[chatId]?.[allMessages[chatId].length - 1];
@@ -65,6 +82,9 @@ export default function ChatScreen({ route }: Props) {
     navigation.setOptions({
       headerRight: () => (
         <View style={{ flexDirection: 'row', marginRight: 10 }}>
+          <Pressable onPress={sendMessageAsOther} style={{ marginRight: 15 }}>
+            <Ionicons name="chatbubble-ellipses" size={24} color="white" />
+          </Pressable>
           <Pressable onPress={() => {
             setIsSearching(!isSearching);
             if (isSearching) setInnerSearch('');
@@ -74,7 +94,7 @@ export default function ChatScreen({ route }: Props) {
         </View>
       ),
     });
-  }, [isSearching, navigation, innerSearch, chatId, chat]); 
+  }, [isSearching, navigation, innerSearch, chat, chatId, addMessage, sendMessageAsOther]); 
   useEffect(() => {
     markAsRead(chatId);
   }, [chatId, markAsRead]);
