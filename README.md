@@ -1,3 +1,5 @@
+<img width="361" height="794" alt="Screenshot 2026-04-24 at 21 44 15" src="https://github.com/user-attachments/assets/87ebd3fc-bd77-4c36-af4a-6c8104e33335" />
+<img width="379" height="800" alt="Screenshot 2026-04-24 at 21 43 16" src="https://github.com/user-attachments/assets/8a867e10-cc11-465f-9c42-4e81efea4013" />
 # WhatsApp Clone – React Native Expo App
 
 A fully functional WhatsApp clone built with React Native (Expo), featuring real-time messaging, group chats, image sharing, voice messages, and theme support (dark/light mode). Data is persisted locally using Zustand & AsyncStorage.
