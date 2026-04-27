@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useEffect } from 'react';
+import React, { useMemo, useState, useEffect, useCallback } from 'react';
 import { StyleSheet, ImageBackground, View, useColorScheme, Pressable, TextInput, NativeSyntheticEvent, NativeScrollEvent, Alert } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -32,22 +32,28 @@ export default function ChatScreen({ route }: Props) {
     return null;
   }
 
-  const sendDummyReply = () => {
+  const triggerAutoReply = useCallback(() => {
     if (!chat) return;
-    const other = chat.participants.find(p => p.id !== 'me');
-    if (!other) return;
-
-    const dummyMessage: Message = {
-      id: Date.now().toString(),
-      senderId: other.id,
-      chatId: chatId,
-      content: "This is a dummy reply from " + other.name,
-      timestamp: new Date().toISOString(),
-      status: 'read',
-      type: 'text',
-    };
-    addMessage(chatId, dummyMessage);
-  };
+    const lastMsg = allMessages[chatId]?.[allMessages[chatId].length - 1];
+    if (lastMsg && lastMsg.senderId !== 'me') return;
+  
+    setTimeout(() => {
+      let otherParticipants = chat.participants.filter(p => p.id !== 'me');
+      if (otherParticipants.length === 0) return;
+      const randomOther = otherParticipants[Math.floor(Math.random() * otherParticipants.length)];
+      
+      const replyMessage: Message = {
+        id: Date.now().toString(),
+        senderId: randomOther.id,
+        chatId: chatId,
+        content: `Auto reply from ${randomOther.name}`,
+        timestamp: new Date().toISOString(),
+        status: 'read',
+        type: 'text',
+      };
+      addMessage(chatId, replyMessage);
+    }, 2000);
+  }, [chat, chatId, allMessages, addMessage]);
 
   const messages = useMemo(() => {
     const list = allMessages[chatId] || [];
@@ -59,9 +65,6 @@ export default function ChatScreen({ route }: Props) {
     navigation.setOptions({
       headerRight: () => (
         <View style={{ flexDirection: 'row', marginRight: 10 }}>
-          <Pressable onPress={sendDummyReply} style={{ marginRight: 15 }}>
-            <Ionicons name="chatbubble-ellipses" size={24} color="white" />
-          </Pressable>
           <Pressable onPress={() => {
             setIsSearching(!isSearching);
             if (isSearching) setInnerSearch('');
@@ -71,7 +74,7 @@ export default function ChatScreen({ route }: Props) {
         </View>
       ),
     });
-  }, [isSearching, navigation, innerSearch, chatId, chat, sendDummyReply]); 
+  }, [isSearching, navigation, innerSearch, chatId, chat]); 
   useEffect(() => {
     markAsRead(chatId);
   }, [chatId, markAsRead]);
@@ -144,7 +147,7 @@ export default function ChatScreen({ route }: Props) {
                 }
               }}
             />
-            <MessageInput chatId={chatId} />
+            <MessageInput chatId={chatId} onMessageSent={triggerAutoReply} />
           </View>
         </KeyboardAvoidingView>
       </SafeAreaView>
