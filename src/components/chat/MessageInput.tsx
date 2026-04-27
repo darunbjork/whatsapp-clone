@@ -8,16 +8,18 @@ import * as ImagePicker from 'expo-image-picker';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { ChatStackParamList } from '../../navigation/types';
 import { Audio } from 'expo-av';
+import * as DocumentPicker from 'expo-document-picker';
 
 interface MessageInputProps {
   chatId: string;
+  onMessageSent?: () => void; 
 }
 
 type CameraRouteParams = {
   onPictureTaken: (uri: string) => void;
 };
 
-export default function MessageInput({ chatId }: MessageInputProps) {
+export default function MessageInput({ chatId, onMessageSent }: MessageInputProps) {
   const [message, setMessage] = useState('');
   const [isRecording, setIsRecording] = useState(false);
   const [recording, setRecording] = useState<Audio.Recording | null>(null);
@@ -40,6 +42,7 @@ export default function MessageInput({ chatId }: MessageInputProps) {
       addMessage(chatId, newMessage);
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       setMessage('');
+      onMessageSent?.(); 
     }
   };
 
@@ -87,8 +90,41 @@ export default function MessageInput({ chatId }: MessageInputProps) {
         status: 'sent',
       });
       setRecording(null);
+      onMessageSent?.(); 
     }
   }
+
+  const pickDocument = async () => {
+    try {
+      const result = await DocumentPicker.getDocumentAsync({
+        type: '*/*', 
+        copyToCacheDirectory: true,
+      });
+      if (!result.canceled && result.assets && result.assets.length > 0) {
+        const file = result.assets[0];
+        const newMessage = {
+          id: Date.now().toString(),
+          senderId: 'me',
+          chatId: chatId,
+          content: `📎 ${file.name}`,
+          metadata: {
+            fileUri: file.uri,
+            fileName: file.name,
+            fileSize: file.size,
+            mimeType: file.mimeType,
+          },
+          timestamp: new Date().toISOString(),
+          status: 'sent' as const,
+          type: 'file' as const, 
+        };
+        addMessage(chatId, newMessage);
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+        onMessageSent?.();
+      }
+    } catch (err) {
+      console.error('Error picking document:', err);
+    }
+  };
 
   const pickImage = async () => {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -120,6 +156,7 @@ export default function MessageInput({ chatId }: MessageInputProps) {
 
       addMessage(chatId, newMessage);
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      onMessageSent?.(); 
     }
   };
 
@@ -135,6 +172,7 @@ export default function MessageInput({ chatId }: MessageInputProps) {
           timestamp: new Date().toISOString(),
           status: 'sending'
         });
+        onMessageSent?.(); 
       }
     });
   };
@@ -159,7 +197,7 @@ export default function MessageInput({ chatId }: MessageInputProps) {
             placeholderTextColor="#8696A0"
           />
 
-          <Pressable style={styles.iconButton} onPress={pickImage}>
+          <Pressable style={styles.iconButton} onPress={pickDocument}>
             <Ionicons name="attach" size={24} color={theme.light.icon} />
           </Pressable>
 
