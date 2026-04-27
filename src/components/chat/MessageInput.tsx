@@ -197,8 +197,12 @@ export default function MessageInput({ chatId, onMessageSent }: MessageInputProp
             placeholderTextColor="#8696A0"
           />
 
+          <Pressable style={styles.iconButton} onPress={pickImage}>
+            <Ionicons name="image-outline" size={24} color={theme.light.icon} />
+          </Pressable>
+
           <Pressable style={styles.iconButton} onPress={pickDocument}>
-            <Ionicons name="attach" size={24} color={theme.light.icon} />
+            <Ionicons name="attach-outline" size={24} color={theme.light.icon} />
           </Pressable>
 
           {!message && !isRecording && (
