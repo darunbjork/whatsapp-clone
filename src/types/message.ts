@@ -1,5 +1,5 @@
 export type MessageStatus = 'sending' | 'sent' | 'delivered' | 'read';
-export type MessageType = 'text' | 'image' | 'audio' | 'location' | 'video';
+export type MessageType = 'text' | 'image' | 'audio' | 'location' | 'video' | 'file';
 
 export interface Message {
   id: string;
@@ -17,5 +17,8 @@ export interface Message {
     fileSize?: number;
     width?: number;
     height?: number;
+    fileUri?: string;
+    fileName?: string;
+    mimeType?: string;
   };
 }
