@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, TextInput, StyleSheet, Pressable, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, TextInput, StyleSheet, Pressable, KeyboardAvoidingView, Platform, Modal, FlatList, TouchableOpacity, Text } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { theme } from '../../theme';
 import * as Haptics from 'expo-haptics';
@@ -23,6 +23,14 @@ export default function MessageInput({ chatId, onMessageSent }: MessageInputProp
   const [message, setMessage] = useState('');
   const [isRecording, setIsRecording] = useState(false);
   const [recording, setRecording] = useState<Audio.Recording | null>(null);
+  const [showEmojiPicker, setShowEmojiPicker] = useState(false);
+
+  const emojis = ['😀', '😂', '😍', '🥲', '😎', '😢', '😡', '👍', '❤️', '🔥', '🎉', '✨', '💯', '🙏', '🍕', '🚀'];
+
+  const addEmoji = (emoji: string) => {
+    setMessage(prev => prev + emoji);
+    setShowEmojiPicker(false);
+  };
 
   const addMessage = useChatStore((state) => state.addMessage);
   const navigation = useNavigation<any>();
@@ -178,59 +186,83 @@ export default function MessageInput({ chatId, onMessageSent }: MessageInputProp
   };
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0}
-    >
-      <View style={styles.container}>
-        <View style={styles.inputContainer}>
-          <Pressable style={styles.iconButton}>
-            <Ionicons name="happy-outline" size={24} color={theme.light.icon} />
-          </Pressable>
-
-          <TextInput
-            style={styles.input}
-            placeholder={isRecording ? "Recording..." : "Message"}
-            multiline
-            value={message}
-            onChangeText={setMessage}
-            placeholderTextColor="#8696A0"
-          />
-
-          <Pressable style={styles.iconButton} onPress={pickImage}>
-            <Ionicons name="image-outline" size={24} color={theme.light.icon} />
-          </Pressable>
-
-          <Pressable style={styles.iconButton} onPress={pickDocument}>
-            <Ionicons name="attach-outline" size={24} color={theme.light.icon} />
-          </Pressable>
-
-          {!message && !isRecording && (
-            <Pressable style={styles.iconButton} onPress={handleCameraPress}>
-              <Ionicons name="camera-outline" size={24} color={theme.light.icon} />
+    <>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0}
+      >
+        <View style={styles.container}>
+          <View style={styles.inputContainer}>
+            <Pressable style={styles.iconButton} onPress={() => setShowEmojiPicker(true)}>
+              <Ionicons name="happy-outline" size={24} color={theme.light.icon} />
             </Pressable>
-          )}
-        </View>
 
-        <Pressable
-          onLongPress={!message.length && !isRecording ? startRecording : undefined}
-          onPressOut={!message.length && isRecording ? stopRecording : undefined}
-          onPress={message.length > 0 ? sendTextMessage : undefined}
-          style={({ pressed }) => [
-            styles.sendButton,
-            { backgroundColor: theme.light.primary },
-            isRecording && styles.recordingButton,
-            pressed && !isRecording && styles.sendButtonPressed
-          ]}
-        >
-          <Ionicons
-            name={message.length > 0 ? "send" : "mic"} // ! Show send icon if message has text, otherwise mic
-            size={24}
-            color="white"
-          />
-        </Pressable>
-      </View>
-    </KeyboardAvoidingView>
+            <TextInput
+              style={styles.input}
+              placeholder={isRecording ? "Recording..." : "Message"}
+              multiline
+              value={message}
+              onChangeText={setMessage}
+              placeholderTextColor="#8696A0"
+            />
+
+            <Pressable style={styles.iconButton} onPress={pickImage}>
+              <Ionicons name="image-outline" size={24} color={theme.light.icon} />
+            </Pressable>
+
+            <Pressable style={styles.iconButton} onPress={pickDocument}>
+              <Ionicons name="attach-outline" size={24} color={theme.light.icon} />
+            </Pressable>
+
+            {!message && !isRecording && (
+              <Pressable style={styles.iconButton} onPress={handleCameraPress}>
+                <Ionicons name="camera-outline" size={24} color={theme.light.icon} />
+              </Pressable>
+            )}
+          </View>
+
+          <Pressable
+            onLongPress={!message.length && !isRecording ? startRecording : undefined}
+            onPressOut={!message.length && isRecording ? stopRecording : undefined}
+            onPress={message.length > 0 ? sendTextMessage : undefined}
+            style={({ pressed }) => [
+              styles.sendButton,
+              { backgroundColor: theme.light.primary },
+              isRecording && styles.recordingButton,
+              pressed && !isRecording && styles.sendButtonPressed
+            ]}
+          >
+            <Ionicons
+              name={message.length > 0 ? "send" : "mic"}
+              size={24}
+              color="white"
+            />
+          </Pressable>
+        </View>
+      </KeyboardAvoidingView>
+
+      {/* Emoji Picker Modal */}
+      <Modal visible={showEmojiPicker} animationType="slide" transparent={true}>
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <Text style={styles.modalTitle}>Choose an emoji</Text>
+            <FlatList
+              data={emojis}
+              numColumns={4}
+              keyExtractor={(item) => item}
+              renderItem={({ item }) => (
+                <TouchableOpacity style={styles.emojiButton} onPress={() => addEmoji(item)}>
+                  <Text style={styles.emojiText}>{item}</Text>
+                </TouchableOpacity>
+              )}
+            />
+            <Pressable onPress={() => setShowEmojiPicker(false)} style={styles.closeButton}>
+              <Text style={styles.closeButtonText}>Close</Text>
+            </Pressable>
+          </View>
+        </View>
+      </Modal>
+    </>
   );
 }
 
@@ -275,5 +307,46 @@ const styles = StyleSheet.create({
   },
   sendButtonPressed: {
     opacity: 0.8,
-  }
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  modalContent: {
+    backgroundColor: 'white',
+    borderRadius: 20,
+    padding: 20,
+    width: '80%',
+    maxHeight: '60%',
+  },
+  modalTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    marginBottom: 10,
+    textAlign: 'center',
+  },
+  emojiButton: {
+    flex: 1,
+    alignItems: 'center',
+    padding: 10,
+    margin: 5,
+    backgroundColor: '#f0f0f0',
+    borderRadius: 10,
+  },
+  emojiText: {
+    fontSize: 32,
+  },
+  closeButton: {
+    marginTop: 15,
+    backgroundColor: '#00a884',
+    padding: 10,
+    borderRadius: 10,
+    alignItems: 'center',
+  },
+  closeButtonText: {
+    color: 'white',
+    fontWeight: 'bold',
+  },
 });
